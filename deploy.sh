@@ -203,7 +203,7 @@ check_requirements() {
 # 拉取镜像
 #
 # 镜像由各子仓库的 GitHub Actions 在打 tag 时构建推送到 GHCR，本机不再构建。
-# 包保持 private，服务器侧用 /root/ghcr-login.sh（只读凭据）登入后拉取。
+# 包若为 private，服务器侧可用 GNR_GHCR_LOGIN_SCRIPT 指定的脚本登入后拉取。
 pull_image() {
     local full_name=$1
     local label=$2

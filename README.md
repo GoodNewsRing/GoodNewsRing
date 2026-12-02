@@ -185,9 +185,12 @@ cd GoodNewsRingApiServer
 git tag v1.2.3 && git push origin v1.2.3
 ```
 
-部署（需要服务器上已有 `/root/ghcr-login.sh` 只读凭据脚本）：
+部署需要这三类环境变量（仓库里不存任何凭据）：
 
 ```bash
+export GNR_SSH_SERVER='ssh -J root@jump-host root@app-host'
+export GNR_SCP_SERVER='root@app-host'
+export GNR_DB_PASSWORD=... GNR_JWT_SECRET=... GNR_GITHUB_CLIENT_SECRET=...
 ./deploy.sh
 ```
 
