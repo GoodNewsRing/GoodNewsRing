@@ -1,0 +1,78 @@
+name: deploy
+
+# 从 GHCR 拉取四个镜像并滚动重启（服务器侧执行）。
+#
+# 为什么放在 Actions 里：本机到应用服务器没有可用 SSH 凭据，Actions 上有
+# `secrets.DEPLOY_*` 就能跑；同时把「部署」写成可审计、可重放的步骤。
+#
+# 前置条件（仓库 Secrets）：
+#   DEPLOY_SSH_KEY   root 登录应用服务器的私钥
+#   DEPLOY_SSH_HOST  应用服务器地址
+#   DEPLOY_SSH_USER  SSH 用户名（默认 root）
+#   DEPLOY_DB_PASSWORD / DEPLOY_JWT_SECRET / DEPLOY_GITHUB_CLIENT_SECRET
+#                   运行时凭据（镜像本身不含任何凭据）
+#
+# 用法：Actions 页面手动触发，或用
+#   gh workflow run deploy.yml -R GoodNewsRing/GoodNewsRing
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "要部署的 git ref（留空=main）"
+        required: false
+        default: main
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || 'main' }}
+          submodules: false
+
+      - name: preflight
+        run: |
+          set -euo pipefail
+          for v in DEPLOY_SSH_KEY DEPLOY_SSH_HOST DEPLOY_DB_PASSWORD DEPLOY_JWT_SECRET DEPLOY_GITHUB_CLIENT_SECRET; do
+            if [ -z "${!v:-}" ]; then echo "::error::missing secret $v"; exit 1; fi
+          done
+          echo "all required secrets present"
+
+      - name: install ssh key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          USER: ${{ secrets.DEPLOY_SSH_USER }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          cat >> ~/.ssh/config <<EOF
+          Host deploy-target
+            HostName $HOST
+            User ${USER:-root}
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+          EOF
+
+      - name: deploy
+        env:
+          DB_PASSWORD: ${{ secrets.DEPLOY_DB_PASSWORD }}
+          JWT_SECRET: ${{ secrets.DEPLOY_JWT_SECRET }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.DEPLOY_GITHUB_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          GNR_DB_PASSWORD="$DB_PASSWORD" \
+          GNR_JWT_SECRET="$JWT_SECRET" \
+          GNR_GITHUB_CLIENT_SECRET="$GITHUB_CLIENT_SECRET" \
+          GNR_SSH_SERVER="ssh -o BatchMode=yes deploy-target" \
+          GNR_SCP_SERVER="deploy-target" \
+          GNR_SCP_OPTIONS="" \
+          ./deploy.sh

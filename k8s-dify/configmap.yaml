@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dify-config
+  namespace: dify
+data:
+  # API URLs
+  CONSOLE_API_URL: "https://dify.zhaixingren.cn"
+  CONSOLE_WEB_URL: "https://dify.zhaixingren.cn"
+  SERVICE_API_URL: "https://dify.zhaixingren.cn"
+  APP_WEB_URL: "https://dify.zhaixingren.cn"
+  APP_API_URL: "https://dify.zhaixingren.cn"
+  FILES_URL: "https://dify.zhaixingren.cn"
+  INTERNAL_FILES_URL: "http://dify-api:5001"
+  
+  # Logging
+  LOG_LEVEL: "INFO"
+  LOG_FILE: "/app/logs/server.log"
+  LOG_FILE_MAX_SIZE: "20"
+  LOG_FILE_BACKUP_COUNT: "5"
+  LOG_DATEFORMAT: "%Y-%m-%d %H:%M:%S"
+  LOG_TZ: "UTC"
+  
+  # Environment
+  LANG: "en_US.UTF-8"
+  LC_ALL: "en_US.UTF-8"
+  PYTHONIOENCODING: "utf-8"
+  DEBUG: "false"
+  FLASK_DEBUG: "false"
+  ENABLE_REQUEST_LOGGING: "False"
+  DEPLOY_ENV: "PRODUCTION"
+  CHECK_UPDATE_URL: "https://updates.dify.ai"
+  OPENAI_API_BASE: "https://api.openai.com/v1"
+  MIGRATION_ENABLED: "true"
+  FILES_ACCESS_TIMEOUT: "300"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+  REFRESH_TOKEN_EXPIRE_DAYS: "30"
+  APP_MAX_ACTIVE_REQUESTS: "0"
+  APP_MAX_EXECUTION_TIME: "1200"
+  DIFY_BIND_ADDRESS: "0.0.0.0"
+  DIFY_PORT: "5001"
+  
+  # Storage
+  STORAGE_TYPE: "local"
+  STORAGE_LOCAL_PATH: "/app/storage"
+  
+  # Redis
+  REDIS_HOST: "dify-redis"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  REDIS_USE_SSL: "false"
+  
+  # Database
+  DB_USERNAME: "postgres"
+  DB_PASSWORD: ""
+  DB_HOST: "dify-postgres"
+  DB_PORT: "5432"
+  DB_DATABASE: "dify"
+  
+  # Plugin
+  PLUGIN_DAEMON_HOST: "dify-plugin-daemon"
+  PLUGIN_DAEMON_PORT: "5002"
+  
+  # Mode
+  MODE_API: "api"
+  MODE_WORKER: "worker"

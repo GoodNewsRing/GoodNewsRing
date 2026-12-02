@@ -1,0 +1,21 @@
+{
+  "target": "http://localhost:58306",
+  "start_time": "2026-04-08T21:58:01.73463+08:00",
+  "end_time": "2026-04-08T21:58:01.754362+08:00",
+  "duration": 19731834,
+  "vulnerabilities": [],
+  "statistics": {
+    "total_requests": 0,
+    "total_endpoints": 0,
+    "vuln_count": {},
+    "scanner_stats": {
+      "APIScanner": {
+        "requests": 100,
+        "vulns_found": 0,
+        "duration": 11685208
+      }
+    }
+  },
+  "generated_at": "2026-04-08T21:58:01.757239+08:00",
+  "version": "1.0.0"
+}

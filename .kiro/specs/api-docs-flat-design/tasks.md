@@ -1,0 +1,75 @@
+# Implementation Plan
+
+- [x] 1. 重构 API 文档页面主样式为扁平化风格
+  - [x] 1.1 重写 ApiDocs.css 页面头部样式
+    - 移除渐变背景，使用纯白色
+    - 移除阴影效果
+    - 添加底部边框分隔
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x] 1.2 重写 ApiDocs.css 布局和内容区域样式
+    - 移除侧边栏阴影
+    - 简化文档区块样式
+    - _Requirements: 3.1_
+  - [x] 1.3 重写 ApiDocs.css 认证卡片和信息列表样式
+    - 移除左侧装饰条
+    - 移除悬停阴影效果
+    - 简化边框和背景
+    - _Requirements: 6.1, 6.2_
+  - [x] 1.4 重写 ApiDocs.css 表格和标题样式
+    - 移除表格阴影
+    - 简化标题装饰
+    - _Requirements: 6.3_
+  - [x] 1.5 重写 ApiDocs.css 深色主题样式
+    - 使用扁平化深色配色
+    - 保持一致的设计语言
+    - _Requirements: 7.1, 7.2, 7.3_
+
+- [x] 2. 重构 Token Manager 组件为扁平化风格
+  - [x] 2.1 重写 TokenManager.css 卡片样式
+    - 移除阴影和渐变
+    - 使用细边框
+    - _Requirements: 2.1_
+  - [x] 2.2 重写 TokenManager.css 按钮和输入框样式
+    - 扁平化按钮样式
+    - 简化输入框样式
+    - _Requirements: 2.2, 2.3_
+  - [x] 2.3 重写 TokenManager.css 深色主题样式
+    - _Requirements: 7.2_
+
+- [x] 3. 重构导航侧边栏为扁平化风格
+  - [x] 3.1 重写 NavigationSidebar.css 容器样式
+    - 移除阴影
+    - 使用边框分隔
+    - _Requirements: 3.1_
+  - [x] 3.2 重写 NavigationSidebar.css 菜单项样式
+    - 简化选中状态指示
+    - 简化悬停效果
+    - _Requirements: 3.2, 3.3_
+  - [x] 3.3 重写 NavigationSidebar.css 深色主题样式
+    - _Requirements: 7.2_
+
+- [x] 4. 重构文档标签页为扁平化风格
+  - [x] 4.1 重写 DocTabs.css 容器和标签样式
+    - 移除阴影
+    - 简化标签页样式
+    - _Requirements: 4.1, 4.2, 4.3_
+  - [x] 4.2 重写 DocTabs.css 深色主题样式
+    - _Requirements: 7.2_
+
+- [x] 5. 重构代码块为扁平化风格
+  - [x] 5.1 重写 CodeBlock.css 容器和头部样式
+    - 移除阴影和渐变
+    - 移除装饰性圆点
+    - 简化头部样式
+    - _Requirements: 5.1, 5.2_
+  - [x] 5.2 重写 CodeBlock.css 代码内容区域样式
+    - 简化背景和边框
+    - 保持清晰的代码显示
+    - _Requirements: 5.3_
+  - [x] 5.3 重写 CodeBlock.css 深色主题样式
+    - _Requirements: 7.2_
+
+- [x] 6. 验证和测试
+  - 在浏览器中验证所有组件的扁平化效果
+  - 测试浅色和深色主题切换
+  - 测试响应式布局

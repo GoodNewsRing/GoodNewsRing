@@ -1,0 +1,329 @@
+{
+  "version": "1.0.0",
+  "base_url": "http://localhost:58306",
+  "total_endpoints": 118,
+  "categories": {
+    "public": {
+      "name": "公开接口",
+      "auth_required": false,
+      "endpoint_count": 11,
+      "endpoints": [
+        {"path": "/health", "method": "GET", "description": "健康检查"},
+        {"path": "/api/setup/status", "method": "GET", "description": "获取设置状态"},
+        {"path": "/api/setup/test-db", "method": "POST", "description": "测试数据库连接"},
+        {"path": "/api/setup/initialize", "method": "POST", "description": "初始化系统"},
+        {"path": "/api/auth/github/callback", "method": "GET", "description": "GitHub OAuth 回调"},
+        {"path": "/api/auth/refresh", "method": "POST", "description": "刷新 JWT Token"},
+        {"path": "/api/auth/guest/login", "method": "POST", "description": "游客登录"},
+        {"path": "/api/config/guest-mode", "method": "GET", "description": "获取游客模式状态"},
+        {"path": "/api/products/:id/dashboard-metrics", "method": "GET", "description": "获取产品大屏指标"},
+        {"path": "/api/webhooks/github/:token", "method": "POST", "description": "GitHub Webhook"},
+        {"path": "/api/webhooks/metrics/:token", "method": "POST", "description": "指标推送 Webhook"}
+      ]
+    },
+    "jwt_protected": {
+      "name": "JWT 认证接口",
+      "auth_required": true,
+      "auth_type": "jwt",
+      "endpoint_count": 90,
+      "subcategories": {
+        "user": {
+          "name": "用户管理",
+          "endpoint_count": 2,
+          "endpoints": [
+            {"path": "/api/user", "method": "GET"},
+            {"path": "/api/user/renew-token", "method": "POST"}
+          ]
+        },
+        "api_tokens": {
+          "name": "API Token 管理",
+          "endpoint_count": 7,
+          "endpoints": [
+            {"path": "/api/api-tokens", "method": "GET"},
+            {"path": "/api/api-tokens/user", "method": "POST"},
+            {"path": "/api/api-tokens/product/:product_id", "method": "POST"},
+            {"path": "/api/api-tokens/metric/:metric_id", "method": "POST"},
+            {"path": "/api/api-tokens/:token_id/renew", "method": "POST"},
+            {"path": "/api/api-tokens/:token_id/deactivate", "method": "POST"},
+            {"path": "/api/api-tokens/:token_id", "method": "DELETE"}
+          ]
+        },
+        "dashboard": {
+          "name": "仪表板",
+          "endpoint_count": 1,
+          "endpoints": [
+            {"path": "/api/dashboard/stats", "method": "GET"}
+          ]
+        },
+        "products": {
+          "name": "产品管理",
+          "endpoint_count": 8,
+          "endpoints": [
+            {"path": "/api/products", "method": "POST"},
+            {"path": "/api/products", "method": "GET"},
+            {"path": "/api/products/:id", "method": "GET"},
+            {"path": "/api/products/:id", "method": "PUT"},
+            {"path": "/api/products/:id", "method": "DELETE"},
+            {"path": "/api/products/:id/members", "method": "GET"},
+            {"path": "/api/products/:id/members", "method": "POST"},
+            {"path": "/api/products/:id/members/:member_id", "method": "DELETE"},
+            {"path": "/api/products/:id/webhook-url", "method": "GET"}
+          ]
+        },
+        "product_dashboard": {
+          "name": "产品大屏设置",
+          "endpoint_count": 5,
+          "endpoints": [
+            {"path": "/api/products/:id/dashboard/settings", "method": "GET"},
+            {"path": "/api/products/:id/dashboard/settings", "method": "PUT"},
+            {"path": "/api/products/:id/dashboard/settings/reset", "method": "POST"},
+            {"path": "/api/products/:id/dashboard/background-image", "method": "POST"},
+            {"path": "/api/products/:id/dashboard/background-image", "method": "DELETE"}
+          ]
+        },
+        "notifications": {
+          "name": "通知管理",
+          "endpoint_count": 8,
+          "endpoints": [
+            {"path": "/api/products/:id/notifications", "method": "GET"},
+            {"path": "/api/products/:id/notifications", "method": "POST"},
+            {"path": "/api/notifications/:id", "method": "GET"},
+            {"path": "/api/notifications/:id", "method": "PUT"},
+            {"path": "/api/notifications/:id", "method": "DELETE"},
+            {"path": "/api/notifications/:id/test", "method": "POST"},
+            {"path": "/api/notifications/test-config", "method": "POST"},
+            {"path": "/api/notifications/test-template", "method": "POST"}
+          ]
+        },
+        "notification_records": {
+          "name": "通知记录",
+          "endpoint_count": 3,
+          "endpoints": [
+            {"path": "/api/notifications/:id/records", "method": "GET"},
+            {"path": "/api/notifications/:id/stats", "method": "GET"},
+            {"path": "/api/notification-records/:id", "method": "GET"}
+          ]
+        },
+        "scraper": {
+          "name": "采集器",
+          "endpoint_count": 1,
+          "endpoints": [
+            {"path": "/api/scraper/debug", "method": "POST"}
+          ]
+        },
+        "security": {
+          "name": "安全验证",
+          "endpoint_count": 1,
+          "endpoints": [
+            {"path": "/api/security/validate-url", "method": "POST"}
+          ]
+        },
+        "invitations": {
+          "name": "产品邀请",
+          "endpoint_count": 6,
+          "endpoints": [
+            {"path": "/api/products/:id/invitations", "method": "POST"},
+            {"path": "/api/products/:id/invitations", "method": "GET"},
+            {"path": "/api/invitations/:uuid", "method": "GET"},
+            {"path": "/api/invitations/:uuid/accept", "method": "POST"},
+            {"path": "/api/invitations/:uuid/reject", "method": "POST"},
+            {"path": "/api/invitations/:invitation_id", "method": "DELETE"}
+          ]
+        },
+        "messages": {
+          "name": "消息管理",
+          "endpoint_count": 6,
+          "endpoints": [
+            {"path": "/api/messages", "method": "GET"},
+            {"path": "/api/messages/unread-count", "method": "GET"},
+            {"path": "/api/messages/:id", "method": "GET"},
+            {"path": "/api/messages/:id/read", "method": "PUT"},
+            {"path": "/api/messages/read-all", "method": "PUT"},
+            {"path": "/api/messages/:id", "method": "DELETE"}
+          ]
+        },
+        "pinned_products": {
+          "name": "Pin 产品",
+          "endpoint_count": 5,
+          "endpoints": [
+            {"path": "/api/products/:id/pin", "method": "POST"},
+            {"path": "/api/products/:id/pin", "method": "DELETE"},
+            {"path": "/api/products/:id/pin-status", "method": "GET"},
+            {"path": "/api/pinned-products", "method": "GET"},
+            {"path": "/api/pinned-products/order", "method": "PUT"}
+          ]
+        },
+        "metrics": {
+          "name": "指标管理",
+          "endpoint_count": 11,
+          "endpoints": [
+            {"path": "/api/products/:id/metrics", "method": "POST"},
+            {"path": "/api/products/:id/metrics", "method": "GET"},
+            {"path": "/api/metrics/:metric_id", "method": "GET"},
+            {"path": "/api/metrics/:metric_id", "method": "PUT"},
+            {"path": "/api/metrics/:metric_id", "method": "DELETE"},
+            {"path": "/api/metrics/:metric_id/status", "method": "PATCH"},
+            {"path": "/api/metrics/:metric_id/report", "method": "POST"},
+            {"path": "/api/metrics/:metric_id/sync-github", "method": "POST"},
+            {"path": "/api/metrics/:metric_id/trigger-pull", "method": "POST"},
+            {"path": "/api/metrics/:metric_id/history", "method": "GET"},
+            {"path": "/api/products/:id/metrics/history", "method": "GET"}
+          ]
+        },
+        "alerts": {
+          "name": "提醒配置",
+          "endpoint_count": 11,
+          "endpoints": [
+            {"path": "/api/metrics/:metric_id/alerts", "method": "POST"},
+            {"path": "/api/metrics/:metric_id/alerts", "method": "GET"},
+            {"path": "/api/alerts/:alert_id", "method": "GET"},
+            {"path": "/api/alerts/:alert_id", "method": "PUT"},
+            {"path": "/api/alerts/:alert_id", "method": "DELETE"},
+            {"path": "/api/alerts/:alert_id/status", "method": "PATCH"},
+            {"path": "/api/alerts/:alert_id/test", "method": "POST"},
+            {"path": "/api/builtin-audios", "method": "GET"},
+            {"path": "/api/voice-types", "method": "GET"},
+            {"path": "/api/speech-templates", "method": "GET"},
+            {"path": "/api/upload-audio", "method": "POST"}
+          ]
+        },
+        "github": {
+          "name": "GitHub 集成",
+          "endpoint_count": 6,
+          "endpoints": [
+            {"path": "/api/github/fetch", "method": "POST"},
+            {"path": "/api/github/refresh", "method": "POST"},
+            {"path": "/api/github/batch-fetch", "method": "POST"},
+            {"path": "/api/github/repos/by-name/:full_name", "method": "GET"},
+            {"path": "/api/github/repos/by-id/:repo_id/history", "method": "GET"},
+            {"path": "/api/github/trigger-update", "method": "POST"}
+          ]
+        },
+        "github_api_tokens": {
+          "name": "GitHub API Token",
+          "endpoint_count": 7,
+          "endpoints": [
+            {"path": "/api/github-api-tokens", "method": "GET"},
+            {"path": "/api/github-api-tokens", "method": "POST"},
+            {"path": "/api/github-api-tokens/:id", "method": "PUT"},
+            {"path": "/api/github-api-tokens/:id", "method": "DELETE"},
+            {"path": "/api/github-api-tokens/:id/test", "method": "POST"},
+            {"path": "/api/github-api-tokens/:id/logs", "method": "GET"},
+            {"path": "/api/github-api-tokens/active", "method": "GET"}
+          ]
+        },
+        "screen_events": {
+          "name": "大屏事件",
+          "endpoint_count": 11,
+          "endpoints": [
+            {"path": "/api/screen-events/products/:product_id/unread", "method": "GET"},
+            {"path": "/api/screen-events/products/:product_id/recent", "method": "GET"},
+            {"path": "/api/screen-events/products/:product_id/stats", "method": "GET"},
+            {"path": "/api/screen-events/products/:product_id/range", "method": "GET"},
+            {"path": "/api/screen-events/products/:product_id/type/:event_type", "method": "GET"},
+            {"path": "/api/screen-events/:event_id/read", "method": "PUT"},
+            {"path": "/api/screen-events/products/:product_id/read-all", "method": "PUT"},
+            {"path": "/api/screen-events/:event_id", "method": "DELETE"},
+            {"path": "/api/screen-events/:event_id", "method": "GET"},
+            {"path": "/api/screen-events/metrics/:metric_id", "method": "GET"},
+            {"path": "/api/screen-events/products/:product_id/test", "method": "POST"}
+          ]
+        },
+        "websocket_management": {
+          "name": "WebSocket 管理",
+          "endpoint_count": 3,
+          "endpoints": [
+            {"path": "/api/ws/products/:id/simulate", "method": "POST"},
+            {"path": "/api/ws/status", "method": "GET"},
+            {"path": "/api/ws/stats", "method": "GET"}
+          ]
+        }
+      }
+    },
+    "api_token_protected": {
+      "name": "API Token 认证接口",
+      "auth_required": true,
+      "auth_type": "api_token",
+      "endpoint_count": 1,
+      "endpoints": [
+        {"path": "/api/api-token/metrics/:metric_id/report", "method": "POST", "description": "通过 API Token 上报指标"}
+      ]
+    },
+    "admin": {
+      "name": "管理员接口",
+      "auth_required": true,
+      "auth_type": "jwt_admin",
+      "endpoint_count": 13,
+      "subcategories": {
+        "user_management": {
+          "name": "用户管理",
+          "endpoint_count": 5,
+          "endpoints": [
+            {"path": "/api/admin/users", "method": "GET"},
+            {"path": "/api/admin/users/stats", "method": "GET"},
+            {"path": "/api/admin/users/:user_id/ban", "method": "POST"},
+            {"path": "/api/admin/users/:user_id/unban", "method": "POST"},
+            {"path": "/api/admin/users/:user_id/set-admin", "method": "POST"}
+          ]
+        },
+        "scheduled_tasks": {
+          "name": "定时任务",
+          "endpoint_count": 10,
+          "endpoints": [
+            {"path": "/api/admin/scheduled-tasks", "method": "GET"},
+            {"path": "/api/admin/scheduled-tasks/stats", "method": "GET"},
+            {"path": "/api/admin/scheduled-tasks/github/stats", "method": "GET"},
+            {"path": "/api/admin/scheduled-tasks/github/logs", "method": "GET"},
+            {"path": "/api/admin/scheduled-tasks/:task_id", "method": "GET"},
+            {"path": "/api/admin/scheduled-tasks/:task_id/logs", "method": "GET"},
+            {"path": "/api/admin/scheduled-tasks/:task_id/cron", "method": "PUT"},
+            {"path": "/api/admin/scheduled-tasks/:task_id", "method": "DELETE"},
+            {"path": "/api/admin/scheduled-tasks/:task_id/logs", "method": "DELETE"},
+            {"path": "/api/admin/scheduled-tasks/github/logs", "method": "DELETE"},
+            {"path": "/api/admin/scheduled-tasks/cleanup-old-logs", "method": "POST"}
+          ]
+        }
+      }
+    },
+    "websocket": {
+      "name": "WebSocket",
+      "auth_required": false,
+      "endpoint_count": 1,
+      "endpoints": [
+        {"path": "/ws/products/:id", "method": "WS", "description": "产品 WebSocket 连接"}
+      ]
+    }
+  },
+  "security_test_coverage": {
+    "sql_injection": {
+      "applicable_endpoints": 85,
+      "test_priority": "high",
+      "target_parameters": ["query", "body", "path"]
+    },
+    "xss": {
+      "applicable_endpoints": 78,
+      "test_priority": "high",
+      "target_parameters": ["query", "body"]
+    },
+    "authorization_bypass": {
+      "applicable_endpoints": 104,
+      "test_priority": "high",
+      "target_endpoints": ["jwt_protected", "api_token_protected", "admin"]
+    },
+    "csrf": {
+      "applicable_endpoints": 45,
+      "test_priority": "medium",
+      "target_methods": ["POST", "PUT", "DELETE", "PATCH"]
+    },
+    "ssrf": {
+      "applicable_endpoints": 12,
+      "test_priority": "medium",
+      "target_parameters": ["url", "repo_url", "webhook"]
+    },
+    "command_injection": {
+      "applicable_endpoints": 5,
+      "test_priority": "critical",
+      "target_endpoints": ["/api/scraper/debug", "/api/security/validate-url"]
+    }
+  }
+}

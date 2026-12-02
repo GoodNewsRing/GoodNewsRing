@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dify-plugin-daemon
+  namespace: dify
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dify-plugin-daemon
+  template:
+    metadata:
+      labels:
+        app: dify-plugin-daemon
+    spec:
+      containers:
+      - name: plugin-daemon
+        image: langgenius/dify-plugin-daemon:0.2.0-local
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: dify-config
+        env:
+        - name: DB_USERNAME
+          value: "postgres"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: DB_PASSWORD
+        - name: DB_HOST
+          value: "dify-postgres"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_DATABASE
+          value: "dify_plugin"
+        - name: REDIS_HOST
+          value: "dify-redis"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: REDIS_PASSWORD
+        - name: REDIS_DB
+          value: "0"
+        - name: REDIS_USE_SSL
+          value: "false"
+        - name: REDIS_USERNAME
+          value: ""
+        - name: SERVER_PORT
+          value: "5002"
+        - name: SERVER_KEY
+          value: "lYkiYYT6owG+71oLerGzA7GXCgOT++6ovaezWAjpCjf+Sjc3ZtU+qUEi"
+        - name: MAX_PLUGIN_PACKAGE_SIZE
+          value: "52428800"
+        - name: PPROF_ENABLED
+          value: "false"
+        - name: DIFY_INNER_API_URL
+          value: "http://dify-api:5001"
+        - name: DIFY_INNER_API_KEY
+          value: "QaHbTe77CtuXmsfyhR7+vRjI/+XbV1AaFy691iy+kGDv2Jvy0/eAh8Y1"
+        - name: PLUGIN_REMOTE_INSTALLING_HOST
+          value: "0.0.0.0"
+        - name: PLUGIN_REMOTE_INSTALLING_PORT
+          value: "5003"
+        - name: PLUGIN_WORKING_PATH
+          value: "/app/storage/cwd"
+        - name: FORCE_VERIFYING_SIGNATURE
+          value: "true"
+        - name: PYTHON_ENV_INIT_TIMEOUT
+          value: "120"
+        - name: PLUGIN_MAX_EXECUTION_TIMEOUT
+          value: "600"
+        - name: PLUGIN_STDIO_BUFFER_SIZE
+          value: "1024"
+        - name: PLUGIN_STDIO_MAX_BUFFER_SIZE
+          value: "5242880"
+        ports:
+        - containerPort: 5002
+          name: http
+        - containerPort: 5003
+          name: debugging
+        volumeMounts:
+        - name: storage
+          mountPath: /app/storage
+      volumes:
+      - name: storage
+        hostPath:
+          path: /opt/dify-k8s-data/storage
+          type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-plugin-daemon
+  namespace: dify
+spec:
+  selector:
+    app: dify-plugin-daemon
+  ports:
+  - name: http
+    port: 5002
+    targetPort: 5002
+  - name: debugging
+    port: 5003
+    targetPort: 5003

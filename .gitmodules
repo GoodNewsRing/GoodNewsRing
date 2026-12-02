@@ -1,0 +1,15 @@
+[submodule "GoodNewsRingApiServer"]
+	path = GoodNewsRingApiServer
+	url = git@github.com:GoodNewsRing/GoodNewsRingApiServer.git
+[submodule "GoodNewsRingHttpPullGoat"]
+	path = GoodNewsRingHttpPullGoat
+	url = git@github.com:GoodNewsRing/GoodNewsRingHttpPullGoat.git
+[submodule "GoodNewsRingHttpPushGoat"]
+	path = GoodNewsRingHttpPushGoat
+	url = git@github.com:GoodNewsRing/GoodNewsRingHttpPushGoat.git
+[submodule "GoodNewsRingWebPage"]
+	path = GoodNewsRingWebPage
+	url = git@github.com:GoodNewsRing/GoodNewsRingWebPage.git
+[submodule "GoodNewsRingAgentSkills"]
+	path = GoodNewsRingAgentSkills
+	url = git@github.com:GoodNewsRing/GoodNewsRingAgentSkills.git
