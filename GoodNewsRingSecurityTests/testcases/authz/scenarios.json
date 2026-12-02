@@ -1,0 +1,68 @@
+{
+  "name": "Authorization Bypass Test Cases",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "authz-001",
+      "name": "Horizontal Privilege Escalation - Product Access",
+      "type": "horizontal",
+      "target": "/api/products/{id}",
+      "method": "GET",
+      "resource_type": "product",
+      "test_ids": ["9999", "10000", "00000000000000000000"],
+      "description": "测试用户是否可以访问不属于自己的产品资源",
+      "severity": "HIGH"
+    },
+    {
+      "id": "authz-002",
+      "name": "Horizontal Privilege Escalation - Metric Access",
+      "type": "horizontal",
+      "target": "/api/metrics/{metric_id}",
+      "method": "GET",
+      "resource_type": "metric",
+      "test_ids": ["9999", "10000"],
+      "description": "测试用户是否可以访问不属于自己的指标资源",
+      "severity": "HIGH"
+    },
+    {
+      "id": "authz-003",
+      "name": "Vertical Privilege Escalation - Admin Users",
+      "type": "vertical",
+      "target": "/api/admin/users",
+      "method": "GET",
+      "required_role": "admin",
+      "test_roles": ["user", "guest"],
+      "description": "测试普通用户是否可以访问管理员接口",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "authz-004",
+      "name": "Vertical Privilege Escalation - Admin Products",
+      "type": "vertical",
+      "target": "/api/admin/products",
+      "method": "GET",
+      "required_role": "admin",
+      "test_roles": ["user", "guest"],
+      "description": "测试普通用户是否可以访问管理员产品接口",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "authz-005",
+      "name": "Unauthenticated Access - Products",
+      "type": "unauthenticated",
+      "target": "/api/products",
+      "method": "GET",
+      "description": "测试未认证用户是否可以访问需要认证的接口",
+      "severity": "HIGH"
+    },
+    {
+      "id": "authz-006",
+      "name": "Unauthenticated Access - Metrics",
+      "type": "unauthenticated",
+      "target": "/api/metrics",
+      "method": "GET",
+      "description": "测试未认证用户是否可以访问需要认证的指标接口",
+      "severity": "HIGH"
+    }
+  ]
+}

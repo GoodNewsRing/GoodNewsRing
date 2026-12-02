@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dify-ingress
+  namespace: dify
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  tls:
+  - hosts:
+    - dify.zhaixingren.cn
+    secretName: zhaixingren-cn-tls
+  rules:
+  - host: dify.zhaixingren.cn
+    http:
+      paths:
+      # API routes
+      - path: /v1
+        pathType: Prefix
+        backend:
+          service:
+            name: dify-api
+            port:
+              number: 5001
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: dify-api
+            port:
+              number: 5001
+      - path: /console/api
+        pathType: Prefix
+        backend:
+          service:
+            name: dify-api
+            port:
+              number: 5001
+      - path: /files
+        pathType: Prefix
+        backend:
+          service:
+            name: dify-api
+            port:
+              number: 5001
+      # Web routes - default to web
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: dify-web
+            port:
+              number: 3000

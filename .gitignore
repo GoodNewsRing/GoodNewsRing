@@ -1,0 +1,504 @@
+# ===== 操作系统生成的文件 =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# ===== 非子模块的本地项目目录 =====
+# 这些目录不是 git submodule，仅用于本地开发
+GoodNewsRingHttpPullGoat/
+GoodNewsRingHttpPushGoat/
+
+# ===== Kiro 配置 =====
+# 保留 steering 规则，忽略 specs（可选）
+# .kiro/specs/
+# 忽略 spec 任务总结文件
+.kiro/specs/**/task-*-summary.md
+.kiro/specs/**/task-*-checkpoint-summary.md
+.kiro/specs/**/audit-report.md
+
+# ===== 编辑器和IDE配置文件 =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+.metadata/
+.recommenders/
+*.iml
+*.ipr
+*.iws
+.eclipse/
+.netbeans/
+nbproject/
+.vs/
+.vscode-test/
+
+# ===== 日志文件 =====
+*.log
+logs/
+backend.log
+frontend.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.npm
+.eslintcache
+.stylelintcache
+
+# ===== 临时文件 =====
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.rej
+*.patch
+*.diff
+*~
+.#*
+\#*#
+.*.swp
+.*.swo
+
+# 项目特定的备份文件
+*.tsx.bak
+*.ts.bak
+*.go.bak
+*.json.bak
+*.md.bak
+
+# ===== 环境变量文件 =====
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# .env.example - 保留作为模板
+# .env.production - 可能包含真实配置，需评估是否应该忽略
+.env.sample
+.env.*.local
+
+# 项目特定的环境文件
+GoodNewsRingApiServer/.env
+GoodNewsRingApiServer/.env.*
+GoodNewsRingWebPage/.env
+GoodNewsRingWebPage/.env.*
+
+# ===== 依赖目录 =====
+node_modules/
+vendor/
+bower_components/
+jspm_packages/
+
+# ===== 包管理器锁文件 (可选择性忽略) =====
+# 注意：通常建议保留锁文件以确保依赖版本一致性
+# 如果团队决定忽略锁文件，请取消下面的注释
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# ===== 构建输出 =====
+dist/
+build/
+out/
+.next/
+.nuxt/
+.vuepress/dist/
+.serverless/
+.fusebox/
+.dynamodb/
+.tern-port
+
+# ===== 数据库文件 =====
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+goodnewsring.db
+
+# SQL 脚本备份文件
+*.sql.bak
+*.sql.backup
+
+# ===== 进程ID文件 =====
+*.pid
+*.seed
+*.pid.lock
+backend.pid
+frontend.pid
+
+# ===== 证书和密钥文件 =====
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.cer
+*.der
+*.csr
+
+# ===== 压缩文件 =====
+*.zip
+*.tar.gz
+*.rar
+*.7z
+*.tar
+*.gz
+*.bz2
+*.xz
+
+# ===== 缓存文件 =====
+.cache/
+.temp/
+.sass-cache/
+.parcel-cache/
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.nyc_output/
+
+# ===== 覆盖率报告 =====
+coverage/
+*.lcov
+.nyc_output/
+lib-cov/
+coverage.out
+
+# ===== 测试输出 =====
+test-results/
+playwright-report/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# ===== Go 特定文件 =====
+# 编译后的二进制文件
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+main
+server
+app
+cmd/*/main
+cmd/*/server
+cmd/*/app
+
+# 项目特定的二进制文件
+goodnewsring-api
+integration_check
+bin/
+build/
+dist/
+
+# Go 工作区文件
+go.work
+go.work.sum
+
+# Go 模块缓存
+go.sum.backup
+
+# Go 测试和基准测试
+*.test
+*.prof
+*.bench
+*.cpu
+*.mem
+
+# Go 覆盖率文件
+coverage.out
+coverage.html
+c.out
+
+# Air 热重载工具
+.air.toml
+air_tmp/
+tmp/
+
+# Delve 调试器
+__debug_bin
+
+# ===== Node.js / JavaScript / TypeScript 特定文件 =====
+# 运行时数据
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# 目录用于检测工具
+.nyc_output
+
+# Grunt 中间存储
+.grunt
+
+# Bower 依赖目录
+bower_components
+
+# node-waf 配置
+.lock-wscript
+
+# 编译的二进制插件
+build/Release
+
+# TypeScript 缓存
+*.tsbuildinfo
+
+# 可选的 npm 缓存目录
+.npm
+
+# 可选的 eslint 缓存
+.eslintcache
+
+# 可选的 stylelint 缓存
+.stylelintcache
+
+# Microbundle 缓存
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# 可选的 REPL 历史
+.node_repl_history
+
+# yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# Vite
+.vite/
+vite.config.*.timestamp-*
+
+# Rollup
+.rollup.cache/
+
+# Webpack
+.webpack/
+
+# Parcel
+.parcel-cache/
+
+# Next.js
+.next/
+out/
+
+# Nuxt.js
+.nuxt/
+dist/
+
+# Gatsby files
+.cache/
+public
+
+# Storybook build outputs
+.out
+.storybook-out
+storybook-static
+
+# Temporary folders
+tmp/
+temp/
+
+# ===== React / Vite 特定文件 =====
+# Vite 开发服务器缓存
+.vite/
+
+# React 构建输出
+build/
+dist/
+
+# Source maps
+*.map
+
+# ===== 数据库和存储 =====
+# SQLite
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# MySQL
+*.sql
+*.dump
+
+# Redis
+dump.rdb
+
+# ===== 容器化相关 =====
+# Docker
+.dockerignore
+Dockerfile.dev
+Dockerfile.prod
+docker-compose.override.yml
+.docker/
+
+# Kubernetes
+*.yaml.bak
+*.yml.bak
+
+# ===== 云服务和部署 =====
+# Vercel
+.vercel
+
+# Netlify
+.netlify
+
+# AWS
+.aws/
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# 部署脚本和配置（包含敏感信息）
+# 注意：deploy.sh 是主要的部署脚本，不应该被忽略
+test-deploy.sh
+*.deploy.sh
+deployment/
+deploy/
+
+# SSL证书文件（敏感信息）
+ssl/
+*.pem
+*.key
+*.crt
+*.cer
+temp_ssl_cert.pem
+temp_goodnewsring.conf
+
+# Docker相关敏感配置
+.docker-compose.override.yml
+docker-compose.prod.yml
+
+# 本地开发脚本（保留主要的启动停止脚本）
+# start.sh - 保留，项目主要启动脚本
+# stop.sh - 保留，项目主要停止脚本
+run.sh
+dev.sh
+
+# ===== 安全相关 =====
+# 私钥和证书
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# 配置文件中的敏感信息
+config/local.json
+config/production.json
+secrets.json
+
+# ===== 其他工具 =====
+# Makefile 生成的文件
+*.o
+*.a
+
+# 文档生成
+docs/_build/
+site/
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ===== 编辑器特定文件 =====
+# Vim
+*.swp
+*.swo
+
+# Emacs
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ===== 操作系统特定文件 (详细版本) =====
+# macOS 详细
+.AppleDouble
+.LSOverride
+Icon
+.DocumentRevisions-V100
+.fseventsd
+.TemporaryItems
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows 详细
+Thumbs.db:encryptable
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+*.lnk
+
+# Linux 详细
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===== 本地运行时残留与编译产物 =====
+.pm2/
+GoodNewsRingSecurityTests/scanner
+GoodNewsRingSecurityTests/gnr-security-scanner

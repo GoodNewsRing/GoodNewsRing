@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dify-worker
+  namespace: dify
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dify-worker
+  template:
+    metadata:
+      labels:
+        app: dify-worker
+    spec:
+      initContainers:
+      - name: wait-for-postgres
+        image: busybox:1.28
+        imagePullPolicy: IfNotPresent
+        command: ['sh', '-c', 'until nc -z dify-postgres 5432; do echo waiting for postgres; sleep 2; done;']
+      - name: wait-for-redis
+        image: busybox:1.28
+        imagePullPolicy: IfNotPresent
+        command: ['sh', '-c', 'until nc -z dify-redis 6379; do echo waiting for redis; sleep 2; done;']
+      containers:
+      - name: worker
+        image: langgenius/dify-api:1.8.0
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: dify-config
+        env:
+        - name: MODE
+          value: "worker"
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: SECRET_KEY
+        - name: DB_USERNAME
+          value: "postgres"
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: DB_PASSWORD
+        - name: DB_HOST
+          value: "dify-postgres"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_DATABASE
+          value: "dify"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: DATABASE_URL
+        - name: REDIS_HOST
+          value: "dify-redis"
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: REDIS_PASSWORD
+        - name: REDIS_DB
+          value: "0"
+        - name: REDIS_USE_SSL
+          value: "false"
+        - name: REDIS_USERNAME
+          value: ""
+        - name: CELERY_BROKER_URL
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: CELERY_BROKER_URL
+        volumeMounts:
+        - name: storage
+          mountPath: /app/storage
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+      volumes:
+      - name: storage
+        hostPath:
+          path: /opt/dify-k8s-data/storage
+          type: DirectoryOrCreate

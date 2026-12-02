@@ -1,0 +1,39 @@
+# GoodNewsRing 安全测试配置
+target:
+  base_url: "http://localhost:58306"
+  frontend_url: "http://localhost:58307"
+  timeout: 30
+  rate_limit: 100
+  headers:
+    User-Agent: "GoodNewsRing-Security-Scanner/1.0"
+
+# 认证配置
+auth:
+  jwt_token: ""
+  api_token: ""
+
+# 扫描配置
+scan:
+  threads: 10
+  max_depth: 3
+  follow_redirect: true
+  enable_sql_injection: true
+  enable_xss: true
+  enable_authz: true
+  enable_api: true
+  enable_nuclei: false
+
+# 报告配置
+report:
+  output_dir: "reports"
+  formats:
+    - html
+    - markdown
+    - json
+  include_poc: true
+
+# 外部工具配置
+tools:
+  nuclei_path: "nuclei"
+  sqlmap_path: "sqlmap"
+  nmap_path: "nmap"
