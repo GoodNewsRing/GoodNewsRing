@@ -6,6 +6,7 @@
 : "${GNR_SSH_SERVER:?请设置 GNR_SSH_SERVER}"
 : "${GNR_SCP_SERVER:?请设置 GNR_SCP_SERVER}"
 : "${GNR_DB_PASSWORD:?请设置 GNR_DB_PASSWORD}"
+: "${GNR_API_TOKEN:?请设置 GNR_API_TOKEN}"
 SCP_OPTIONS="${GNR_SCP_OPTIONS:-}"
 
 echo "🔧 开始修复数据库结构..."
