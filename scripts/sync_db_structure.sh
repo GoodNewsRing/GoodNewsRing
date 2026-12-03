@@ -13,6 +13,8 @@ REMOTE_DB_PORT="${GNR_DB_PORT:-3306}"
 REMOTE_DB_USER="${GNR_DB_USER:?请设置 GNR_DB_USER}"
 REMOTE_DB_PASSWORD="${GNR_DB_PASSWORD:?请设置 GNR_DB_PASSWORD}"
 REMOTE_DB_NAME="${GNR_DB_NAME:-goodnewsring}"
+# 调用测试 API 用的 JWT，也来自环境变量。
+API_TOKEN="${GNR_API_TOKEN:-}"
 
 # 颜色输出
 RED='\033[0;31m'
@@ -162,14 +164,14 @@ test_api() {
     
     # 测试 messages API
     log_info "测试 messages API..."
-    curl -s -H "Authorization: Bearer ${GNR_API_TOKEN}" \
+    curl -s -H "Authorization: Bearer ${API_TOKEN:?请设置 GNR_API_TOKEN}" \
         https://api.goodnewsring.online/api/messages/unread-count || echo "Messages API failed"
     
     echo ""
     
     # 测试 dashboard API
     log_info "测试 dashboard API..."
-    curl -s -H "Authorization: Bearer ${GNR_API_TOKEN}" \
+    curl -s -H "Authorization: Bearer ${API_TOKEN:?请设置 GNR_API_TOKEN}" \
         https://api.goodnewsring.online/api/dashboard/stats || echo "Dashboard API failed"
 }
 
