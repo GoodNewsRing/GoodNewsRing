@@ -13,3 +13,6 @@
 [submodule "GoodNewsRingAgentSkills"]
 	path = GoodNewsRingAgentSkills
 	url = git@github.com:GoodNewsRing/GoodNewsRingAgentSkills.git
+[submodule "GoodNewsRingWebsite"]
+	path = GoodNewsRingWebsite
+	url = git@github.com:GoodNewsRing/GoodNewsRingWebsite.git
