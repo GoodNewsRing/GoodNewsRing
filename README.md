@@ -63,6 +63,7 @@ GoodNewsRing/
 ├── GoodNewsRingWebPage/        # 前端Web应用
 ├── GoodNewsRingHttpPullGoat/   # HTTP拉取靶机服务
 ├── GoodNewsRingHttpPushGoat/   # HTTP推送靶机服务
+├── GoodNewsRingWebsite/        # 官网（React + TS + AntD + Redux Toolkit）
 ├── docs/                       # 项目文档
 │   ├── DOCKER_DEPLOYMENT.md    # Docker部署文档
 │   ├── GITHUB_OAUTH_SETUP.md   # GitHub OAuth配置文档
@@ -162,6 +163,18 @@ PM2_HOME=../.pm2 pm2 ls
 - 后端API: http://localhost:58306
 - PullGoat靶场: http://localhost:58308 (线上: https://pullgoat.goodnewsring.online)
 - PushGoat靶场: http://localhost:58309 (线上: https://pushgoat.goodnewsring.online)
+
+## 官网
+
+`GoodNewsRingWebsite/` 是对外的产品介绍站点（React 18 + TypeScript + Ant Design 5 +
+Redux Toolkit），用可交互的指标演示讲清「指标一动、锣鼓就响」这件事。
+
+```bash
+cd GoodNewsRingWebsite
+npm install
+npm run dev      # http://localhost:58310
+npm run build    # 纯静态产物，交给任意静态托管
+```
 
 ## Docker 镜像与发布（GHCR）
 
