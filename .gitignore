@@ -502,3 +502,6 @@ ehthumbs_vista.db
 .pm2/
 GoodNewsRingSecurityTests/scanner
 GoodNewsRingSecurityTests/gnr-security-scanner
+
+# vitest 的 --outputFile 默认落在仓库根
+.vitest/
