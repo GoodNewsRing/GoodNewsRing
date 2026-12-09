@@ -39,7 +39,7 @@
 #### PullGoat (HTTP拉取指标数据提供器)
 - **语言**: Golang
 - **功能**: 提供HTTP接口供外部系统拉取指标数据
-- **端口**: 58308
+- **端口**: 服务默认监听 `62571`（容器/部署脚本映射到宿主 `58308`）
 - **域名**: https://pullgoat.goodnewsring.online
 - **API端点**:
   - `GET /api/metrics/{id}` - 获取指定指标数据
@@ -49,7 +49,7 @@
 #### PushGoat (HTTP推送指标模拟器)
 - **语言**: Golang
 - **功能**: 模拟向外部系统推送指标数据
-- **端口**: 58309
+- **端口**: 服务默认监听 `62570`（容器/部署脚本映射到宿主 `58309`）
 - **域名**: https://pushgoat.goodnewsring.online
 - **API端点**:
   - `GET /api/health` - 健康检查
@@ -174,11 +174,12 @@ cd GoodNewsRingWebsite
 npm install
 npm run dev      # http://localhost:58310
 npm run build    # 纯静态产物，交给任意静态托管
+npm run lint     # eslint，max-warnings 0
 ```
 
 ## Docker 镜像与发布（GHCR）
 
-镜像托管在 GitHub Container Registry（private 包）：
+镜像托管在 GitHub Container Registry（仓库公开，**包仍为 private**）：
 
 | 组件 | 镜像 | 构建 workflow |
 | --- | --- | --- |
@@ -354,10 +355,10 @@ docker build -t goodnewsring-api .
 # 构建前端镜像
 cd ../GoodNewsRingWebPage
 docker build -t goodnewsring-web .
-
-# 使用docker-compose启动
-docker-compose up -d
 ```
+
+仓库里没有 `docker-compose.yml`。本地跑前后端用 `./start.sh`（PM2 拉起前端与后端），
+靶场按各自 README 单独启动；服务器部署走上文 GHCR 一节的 `deploy.sh`。
 
 ### 生产环境配置
 
@@ -376,7 +377,7 @@ docker-compose up -d
 
 ## 许可证
 
-MIT License
+Apache License 2.0（见仓库根目录 `LICENSE`）
 
 ## 联系方式
 
