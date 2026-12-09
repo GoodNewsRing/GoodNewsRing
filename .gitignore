@@ -505,3 +505,6 @@ GoodNewsRingSecurityTests/gnr-security-scanner
 
 # vitest 的 --outputFile 默认落在仓库根
 .vitest/
+
+# 状态栏服务入口（含内网/托管地址）；本仓库 public，不入库
+server-url.txt
