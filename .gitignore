@@ -508,3 +508,10 @@ GoodNewsRingSecurityTests/gnr-security-scanner
 
 # 状态栏服务入口（含内网/托管地址）；本仓库 public，不入库
 server-url.txt
+
+# k8s-dify 真实凭据（开源仓库，绝不入库）
+k8s-dify/secret.yaml
+k8s-dify/*.secret.yaml
+
+# 局域网演示环境（本地构建产物与截图，不入库）
+.demo/
