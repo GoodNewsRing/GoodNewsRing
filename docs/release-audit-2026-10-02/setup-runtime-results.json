@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/health",
+    "status": 200,
+    "body": "{\"service\":\"GoodNewsRingApiServer\",\"status\":\"ok\",\"timestamp\":1790948677}"
+  },
+  {
+    "path": "/api/setup/status",
+    "status": 200,
+    "body": "{\"initialized\":false,\"setup_mode\":true}"
+  },
+  {
+    "path": "/api/user",
+    "status": 404,
+    "body": "{\"error\":\"Not found\"}"
+  }
+]

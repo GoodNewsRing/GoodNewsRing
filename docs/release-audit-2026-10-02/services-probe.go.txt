@@ -1,0 +1,40 @@
+package services
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
+	"testing"
+)
+
+func TestReleaseAuditGitHubTokenEncryptionRoundTrip(t *testing.T) {
+	service := NewGitHubApiTokenService()
+	fixture := "audit-not-a-real-github-token"
+	encrypted, err := service.encrypt(fixture)
+	if err != nil { t.Fatal(err) }
+	decrypted, err := service.decrypt(encrypted)
+	if err != nil || decrypted != fixture { t.Fatalf("round trip failed: %v", err) }
+	t.Logf("OBSERVED: GitHub Token encryption/decryption succeeds; constructor uses a fixed %d-byte source-code key", len(service.encryptionKey))
+}
+
+// Audit-only: never contacts a real private service; both endpoints are fixtures.
+func TestReleaseAuditHTTPPullAcceptsLoopback(t *testing.T) {
+	var requests atomic.Int32
+	privateFixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"value":42}`))
+	}))
+	defer privateFixture.Close()
+	redirectFixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, privateFixture.URL, http.StatusFound)
+	}))
+	defer redirectFixture.Close()
+	service := NewHttpPullService()
+	for _, target := range []string{privateFixture.URL, redirectFixture.URL} {
+		value, err := service.fetchDataFromAPI(HttpPullConfig{Mode: "pull", ApiUrl: target, ResponseValuePath: "value"})
+		if err != nil || value != 42 { t.Fatalf("unexpected value/error: %v %v", value, err) }
+	}
+	if requests.Load() != 2 { t.Fatalf("fixture requests: %d", requests.Load()) }
+	t.Log("OBSERVED: HTTP pull requests loopback directly and after redirect, and reads fixture value 42")
+}

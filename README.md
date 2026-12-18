@@ -66,10 +66,11 @@ GoodNewsRing/
 ├── GoodNewsRingWebsite/        # 官网（React + TS + AntD + Redux Toolkit）
 ├── docs/                       # 项目文档
 │   ├── DOCKER_DEPLOYMENT.md    # Docker部署文档
-│   ├── GITHUB_OAUTH_SETUP.md   # GitHub OAuth配置文档
-│   ├── OAUTH_CORRECT_SETUP.md  # OAuth正确配置指南
-│   ├── OAUTH_MULTI_ENV.md      # 多环境OAuth配置
-│   ├── QUICK_FIX_OAUTH.md      # OAuth快速修复指南
+│   ├── GITHUB_OAUTH_REDIRECT_URI.md # GitHub登录redirect_uri修改教程（现行，以此为准）
+│   ├── GITHUB_OAUTH_SETUP.md   # GitHub OAuth配置文档（旧）
+│   ├── OAUTH_CORRECT_SETUP.md  # OAuth正确配置指南（旧）
+│   ├── OAUTH_MULTI_ENV.md      # 多环境OAuth配置（旧）
+│   ├── QUICK_FIX_OAUTH.md      # OAuth快速修复指南（旧）
 │   ├── SSL_SETUP.md            # SSL配置文档
 │   └── TEST_REPORT.md          # 测试报告
 ├── scripts/                    # 工具脚本

@@ -1,0 +1,64 @@
+{
+  "stubbedAPI": true,
+  "results": [
+    {
+      "label": "login-desktop",
+      "title": "Login - GoodNewsRing",
+      "path": "/login",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "scrollHeight": 900,
+      "buttons": [
+        {
+          "text": "English",
+          "x": 1164.078125,
+          "right": 1264
+        },
+        {
+          "text": "GitHub Login",
+          "x": 800,
+          "right": 1120
+        }
+      ],
+      "text": "🎵\nGoodNewsRing\nGoodNewsRing\nTeam Victory Board\nBoost Team Morale\nEnglish\nLogin\nChoose a method to continue\nGitHub Login\nBy logging in, you agree to ourTerms of ServiceandPrivacy Policy"
+    },
+    {
+      "label": "login-mobile",
+      "title": "Login - GoodNewsRing",
+      "path": "/login",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "buttons": [
+        {
+          "text": "English",
+          "x": 423.46875,
+          "right": 523.390625
+        },
+        {
+          "text": "GitHub Login",
+          "x": 344,
+          "right": 491.390625
+        }
+      ],
+      "text": "🎵\nGoodNewsRing\nGoodNewsRing\nTeam Victory Board\nBoost Team Morale\nEnglish\nLogin\nChoose a method to continue\nGitHub Login\nBy logging in, you agree to ourTerms of ServiceandPrivacy Policy"
+    },
+    {
+      "label": "privacy-mobile",
+      "title": "Privacy Policy - GoodNewsRing",
+      "path": "/privacy",
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "buttons": [
+        {
+          "text": "Back",
+          "x": 24,
+          "right": 79.125
+        }
+      ],
+      "text": "Back\nPrivacy Policy\nLast Updated: January 2024\n1. Information Collection\nWe collect the following types of information to provide and improve our service:\nAccount Information: When you log in through GitHub, we obtain your GitHub username, avatar, and email address.\nUsage Data: Product information, metric data, notification settings, and other content you create while using the service.\nLog Information: Access logs automatically recorded by the server, including IP address, browser type, access time, etc.\n2. Information Use\nWe use the collected information for:\n• Providing, maintaining, and improving the service\n• Processing your requests and transactions\n• Sending service-related notifications\n• Detecting and preventing fraud or abuse\n• Complying with legal obligations\n3. Information Sharing\nWe do not sell your personal information. We only share your information in the following circumstances:\n• With your explicit consent\n• With service providers (such as cloud server hosting)\n• To comply with legal requirements or respond to legitimate legal processes\n• To protect our, users', or the public's rights and safety\n4. Data Security\nWe take reasonable technical and organizational measures to protect your information security, including:\n• Using HTTPS to encrypt data transmission\n• Encrypting sensitive data storage\n• Limiting employee access to user data\n• Conducting regular security audits\n5. Data Retention\nWe retain your data while you use the service. When you delete your account, we will delete your personal data within a reasonable time, but may retain some anonymized stat"
+    }
+  ],
+  "errors": []
+}

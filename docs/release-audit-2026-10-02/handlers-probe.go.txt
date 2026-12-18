@@ -1,0 +1,92 @@
+package handlers
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/GoodNewsRing/GoodNewsRingApiServer/config"
+	"github.com/GoodNewsRing/GoodNewsRingApiServer/internal/models"
+	"github.com/gin-gonic/gin"
+	ws "github.com/gorilla/websocket"
+)
+
+// Audit-only reproductions. Passing means the unsafe behavior was observed.
+// All data is disposable SQLite data and all network listeners are loopback.
+func TestReleaseAuditObservedBehavior(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	db := setupTestDB(t)
+	if err := db.AutoMigrate(&models.ApiToken{}); err != nil { t.Fatal(err) }
+	sqlDB, err := db.DB()
+	if err != nil { t.Fatal(err) }
+	sqlDB.SetMaxOpenConns(1)
+	t.Cleanup(func() { sqlDB.Close() })
+	config.AppConfig = &config.Config{JWTSecret: "audit-only-not-a-live-secret", ServerPort: 58306}
+	user := models.User{ID: 42, Username: "audit-owner", Email: "audit@example.invalid", GithubID: "audit-42", ApiToken: "audit-legacy-owner-token"}
+	product := models.Product{ID: 420, Name: "audit-private-product", OwnerID: 42, WebhookToken: "audit-product-token"}
+	metric := models.Metric{ID: 4201, ProductID: 420, Name: "audit-revenue", Type: "custom", Enabled: true}
+	report := models.MetricReport{MetricID: 4201, ProductID: 420, UserID: 42, Value: 123}
+	token := models.ApiToken{Token: "audit-metric-report-only", Type: models.ApiTokenTypeMetric, Name: "audit-scoped", UserID: 42, MetricID: &metric.ID, IsActive: true, Permissions: `{"can_read":false,"can_write":false,"can_report":true}`}
+	for _, value := range []any{&user, &product, &metric, &report, &token} {
+		if err := db.Create(value).Error; err != nil { t.Fatal(err) }
+	}
+	router := gin.New()
+	SetupRoutes(router, false)
+	request := func(method, path, body, apiToken string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		if apiToken != "" { req.Header.Set("X-API-Token", apiToken) }
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		return rec
+	}
+	t.Run("anonymous_dashboard_data", func(t *testing.T) {
+		rec := request("GET", "/api/products/420/dashboard-metrics", "", "")
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"value":123`) { t.Fatalf("unexpected status/body: %d %s", rec.Code, rec.Body.String()) }
+		t.Log("OBSERVED: anonymous request receives product name and metric value; HTTP 200")
+	})
+	t.Run("scoped_token_mints_user_token", func(t *testing.T) {
+		rec := request("POST", "/api/api-tokens/user", `{"name":"audit-escalated","permissions":{"can_read":true,"can_write":true,"can_report":true}}`, token.Token)
+		var result struct { Token models.ApiToken `json:"token"` }
+		if err := json.Unmarshal(rec.Body.Bytes(), &result); err != nil { t.Fatal(err) }
+		if rec.Code != 201 || result.Token.Type != models.ApiTokenTypeUser || result.Token.UserID != user.ID { t.Fatalf("unexpected status/type: %d %s", rec.Code, result.Token.Type) }
+		t.Log("OBSERVED: report-only metric token creates user-level token for owner; HTTP 201")
+	})
+	t.Run("scoped_token_reads_owner_legacy_token", func(t *testing.T) {
+		rec := request("GET", "/api/user", "", token.Token)
+		if rec.Code != 200 || !strings.Contains(rec.Body.String(), user.ApiToken) { t.Fatalf("expected exposed legacy token, status %d", rec.Code) }
+		t.Log("OBSERVED: report-only metric token can retrieve owner's legacy API token; HTTP 200")
+	})
+	t.Run("notification_test_contract", func(t *testing.T) {
+		rec := request("POST", "/api/notifications/test", `{}`, token.Token)
+		if rec.Code != 404 { t.Fatalf("unexpected status: %d", rec.Code) }
+		t.Log("OBSERVED: frontend test-notification endpoint is absent; HTTP 404")
+	})
+	t.Run("fake_websocket_token", func(t *testing.T) {
+		server := httptest.NewServer(router)
+		defer server.Close()
+		conn, response, err := ws.DefaultDialer.Dial("ws"+strings.TrimPrefix(server.URL, "http")+"/ws/products/420?token=audit-invalid-jwt", http.Header{"Origin": []string{"https://untrusted.example.invalid"}})
+		if err != nil { t.Fatal(err) }
+		defer conn.Close()
+		if response.StatusCode != 101 { t.Fatalf("unexpected status: %d", response.StatusCode) }
+		conn.SetReadDeadline(time.Now().Add(3*time.Second))
+		for i:=0; i<2; i++ {
+			_, message, err := conn.ReadMessage()
+			if err != nil { t.Fatal(err) }
+			t.Logf("OBSERVED: unauthenticated websocket frame: %s", message)
+		}
+		t.Log("OBSERVED: invalid JWT and untrusted Origin accepted; HTTP 101, product automatically subscribed")
+	})
+	t.Run("local_proxy_setup_gate", func(t *testing.T) {
+		t.Setenv("ALLOW_REMOTE_SETUP", "false")
+		ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
+		ctx.Request = httptest.NewRequest("POST", "/api/setup/initialize", nil)
+		ctx.Request.RemoteAddr = "127.0.0.1:12345"
+		ctx.Request.Header.Set("X-Forwarded-For", "203.0.113.9")
+		if !canAccessSetup(ctx) { t.Fatal("expected current local-proxy bypass") }
+		t.Log("OBSERVED: request from external client through localhost proxy passes setup access gate")
+	})
+}

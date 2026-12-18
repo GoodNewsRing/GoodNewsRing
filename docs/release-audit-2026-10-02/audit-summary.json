@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-02",
+  "timezone": "Asia/Shanghai",
+  "scope": "checked-out repository and locked submodule revisions; isolated local probes; no production deployment",
+  "environment": {
+    "Go": "1.26.5",
+    "Node": "22.19.0",
+    "npm": "10.9.3"
+  },
+  "root_commit": "81b7512eec1a6e2f86a26eae54953e5ef01bce91",
+  "submodule_commits": {
+    "GoodNewsRingApiServer": "0584f9bac93e43c4ad275076dd1e41da85b96f5a",
+    "GoodNewsRingWebPage": "c5cf76266c1d372ebd4cdc6a403a076d85436ecd",
+    "GoodNewsRingHttpPullGoat": "5d3fb05946db7aa8b42ed9e7976a93f6fcc0d1bc",
+    "GoodNewsRingHttpPushGoat": "319a658e99ed930b491cc69c4472e4a66e7b7075",
+    "GoodNewsRingAgentSkills": "165b7426a9c6579214414d059597f29f6b7bc3ce"
+  },
+  "results": {
+    "api_go_test": "passed",
+    "api_build": "passed",
+    "pullgoat_test_and_build": "passed; no test files",
+    "pushgoat_go_test": "passed; no test files",
+    "pushgoat_server_build": "failed; cmd/server does not exist",
+    "agent_skills_test_and_build": "passed; no test files",
+    "security_scanner_go_test": "failed; TestVerifySignature_HS256 expected signature to be valid",
+    "frontend_install": "npm ci --ignore-scripts --offline succeeded",
+    "frontend_build": "VITE_API_BASE_URL=http://localhost:58306 npm run build succeeded",
+    "frontend_tests": {
+      "passed": 401,
+      "failed": 3,
+      "total": 404
+    },
+    "frontend_alertedit_retest": {
+      "passed": 5,
+      "failed": 1,
+      "total": 6
+    },
+    "frontend_lint": "failed; ESLint configuration missing",
+    "browser": "Chromium desktop 1280x900 and narrow viewport 390x844; all remote API requests stubbed",
+    "probe_semantics": "PASS means the recorded behavior was reproduced, not that the system is secure"
+  },
+  "limits": [
+    "No real MySQL migration or upgrade validation",
+    "No real GitHub OAuth/webhook round trip",
+    "No delivery to external notification channels",
+    "No full Docker image build/deployment or rollback drill",
+    "No load test, production observation, or backup-restore drill"
+  ]
+}
