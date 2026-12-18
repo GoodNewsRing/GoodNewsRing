@@ -191,3 +191,77 @@ AI 助手——这些是「能做过的事」，不是「有人愿意持续用�
 
 具体到动作：先做「试响」（证明它会响），再做「摘要」（给回来的理由），
 再做「目标」（让数字有意义）。
+
+---
+
+## 七、迭代记录
+
+### 2026-12-19：P0-1 试响闭环已落地
+
+**做了什么**
+
+- 新增 `POST /api/metrics/:metric_id/dry-run` 与 `POST /api/products/:id/dry-run`
+  （`internal/services/dry_run_service.go`、`internal/handlers/dry_run_handler.go`）。
+- 前端新增 `DryRunDrawer`（`GoodNewsRingWebPage/src/components/DryRunDrawer.tsx`），
+  接入指标详情页「试响」按钮与场景结果页「试响：现在涨一次看看」。
+
+**关键取舍（三条，都是「不产生副作用」）**
+
+1. **不写 `MetricReport`**。试响不是真实上报：写进去会污染历史曲线，并让下一次真实
+   上报的变化量基准错掉。
+2. **不刷新静默期**。否则用户试响一次，之后 30 分钟内的真实增长会被静默——
+   试响把真提醒关掉了。测试 `TestDryRunDoesNotWriteReportsOrTrigger` 直接验证
+   「试响后立刻真实上报，提醒仍然会响」。
+3. **外部通知默认只渲染不发送**。试响不该消耗渠道额度、也不该在用户只想看看时
+   真把消息发到群里。前端请求体显式带 `send_notifications: false`，
+   单测锁死了这条契约；用户显式切换后才真发。
+
+**与正式链路的关系**：触发判定、动作生成、播报变量替换、通知内容渲染全部复用正式代码
+（`getAlertPlansForMetric` 同源的 `MetricAlertService.CheckTriggerCondition`、
+`models.ActionFromAlert`、`NotificationEvaluator.CheckTriggerCondition/renderNotificationContent`），
+只在「静默期」与「是否落库」两处有意分叉，避免预览与真实行为漂移。
+
+**验收证据**
+
+- 后端 `TestDryRun*` 5 例全过（命中、不落库/不占静默期、通知只渲染、未配置告警、禁用指标拒绝）。
+- 前端 `DryRunDrawer.test.tsx` 2 例全过（默认只预览、未配置时展示警告）。
+
+**仍未覆盖**：场景结果页目前只用 `metric_ids[0]` 做试响；多指标场景（如 5 个 GitHub 指标）
+还是一次只试第一个。后续可改成产品级试响或指标下拉。
+
+### 2026-12-19：P0-3 目标值与进度 / P0-2 每日摘要 / P1-1 配置体检已落地
+
+**P0-3 目标值**
+- `Metric` 新增 `target_value` / `target_date`；产品详情与大屏返回
+  `progress_percent` / `remaining`，口径统一在 `calculateTargetProgress`
+  （未设目标 0、超过目标封顶 100、负值钳 0）。
+- `UpdateMetric` 改为全量字段写入：原先 `model.Updates` 只写非零值，
+  导致「清空目标」永远存不进去（回归测试 `TestUpdateMetricKeepsAndClearsTarget`）。
+- 修掉一个真实缺陷：大屏 WebSocket 实时更新时直接展开旧指标对象，
+  `progress_percent`/`remaining` 停在上一次的值，进度条不会动。
+- 「跨过目标时提醒」不需要新条件类型：已有 `compare(gt)` 就是边沿触发。
+
+**P0-2 每日摘要**
+- 复用产品已有通知渠道（`ProductNotification.digest_enabled/digest_time`），
+  不新建「摘要渠道」体系。
+- `DigestService` 纯规则生成：逐个指标算「昨天最后一次 vs 之前最后一次」的差值
+  （不是数上报条数）、统计触发/被静默期挡下次数、坏渠道数，大数字带千分位。
+  零模型依赖——模型没配也不会让留存链路断掉。
+- 新任务类型 `daily_digest` 每分钟扫 `HH:MM` 到点配置：无状态自愈，
+  用户改时间下一分钟生效。
+- `GET /products/:id/digest/preview` 让用户在开启前先看到内容。
+
+**P1-1 配置体检**
+- `HealthCheckService` 六条规则：无提醒、无通知渠道、渠道从未测试、
+  渠道最近失败、提醒无静默期（高频同步下会刷屏）、指标 7 天无数据、
+  绑了仓库却没有 GitHub 指标。每条都带 `fix_path` 直达修复入口。
+- 首页新增「配置体检」卡片（分数 + 清单 + 一键修复），失败时降级为空清单。
+
+**验证证据**
+- 后端：`TestDryRun*`、`TestBuildDigest*`、`TestHealthCheck*`、
+  `TestUpdateMetricKeepsAndClearsTarget`、`TestCalculateTargetProgress` 全过；
+  services/handlers 全量回归通过。
+- 前端：`tsc` 通过；DryRunDrawer / Dashboard / ProductNotifications / MetricCard 用例通过。
+- 演示栈真实验证：试响 200 且 reports 与 `last_triggered_at` 不变；
+  摘要预览输出「GitHub Stars ↑ 10个（1,610 → 1,620个）」；
+  体检查出 4 条问题且每条带 fix_path。
