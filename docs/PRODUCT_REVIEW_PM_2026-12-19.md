@@ -288,3 +288,29 @@ AI 助手——这些是「能做过的事」，不是「有人愿意持续用�
   用户可控文本（单位里的逗号/引号/换行），数值列不带千分位。
 - 实测发现并修掉一个真实缺陷：无 BOM 的 UTF-8 CSV 在 Excel 里中文单位会乱码，
   现补 UTF-8 BOM（`\ufeff`），双击打开即可正确显示。
+
+---
+
+## 八、本轮迭代交付总览（2026-12-19）
+
+| # | 能力 | 后端 | 前端 | 关键取舍 |
+| --- | --- | --- | --- | --- |
+| P0-1 | 试响闭环 | `dry_run_service.go` / `POST /metrics/:id/dry-run`、`/products/:id/dry-run` | `DryRunDrawer`、指标页与场景结果页入口 | 不写上报、不占静默期、通知默认只渲染 |
+| P0-2 | 每日摘要 | `digest_service.go`、`daily_digest` 任务、`/products/:id/digest/preview` | 通知高级配置里的开关 + 预览 | 纯规则（不依赖 AI）；复用已有渠道，不新建渠道体系 |
+| P0-3 | 目标值与进度 | `Metric.target_value/target_date`、统一 `calculateTargetProgress` | 指标卡进度条、编辑页目标字段、实时重算 | 不新增触发类型，复用 `compare(gt)` 边沿触发 |
+| P1-1 | 配置体检 | `health_check_service.go`、`/health-check` | 首页体检卡片 + 一键修复 | 规则可测可解释，AI 只做措辞增强 |
+| P1-2 | 统一收件箱 | `GetUnreadEventsForUser`、`/inbox/events`、`/inbox/read-all` | `/inbox` 页面 + 导航项 | 归属过滤在 SQL 完成；全部已读只影响自己的产品 |
+| P2-1 | 导出 CSV | `GET /metrics/:id/history.csv` | 指标页导出按钮 | RFC 4180 转义 + UTF-8 BOM（Excel 中文不乱码） |
+
+**顺带修掉的真实缺陷**（都是联调中暴露的，不是臆测）：
+
+1. 大屏 WebSocket 实时更新时进度不重算，进度条停在上一次的值。
+2. `UpdateMetric` 用 `model.Updates` 只写非零值，「清空目标」永远存不进去。
+3. 默认定时任务每次进程启动被软删重建，任务表随重启无限增长
+   （演示库实测积累 5 条 `daily_digest`）——已收窄清理范围并加回归测试。
+4. 指标编辑页目标文案用了字面中文，触发项目 i18n 硬编码规则——已改翻译 key。
+5. CSV 无 BOM 时 Excel 打开中文单位乱码——已补 BOM。
+
+**验证口径**：后端 `go build` / `go vet` / 全仓 `go test`；前端 `tsc --noEmit` +
+`vitest` 全量；演示栈逐项真实请求（试响 200 且无副作用、摘要输出差值、
+体检清单、收件箱跨产品、CSV 带 BOM 与真实数据、大屏进度字段）。
