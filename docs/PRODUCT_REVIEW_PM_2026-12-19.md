@@ -265,3 +265,17 @@ AI 助手——这些是「能做过的事」，不是「有人愿意持续用�
 - 演示栈真实验证：试响 200 且 reports 与 `last_triggered_at` 不变；
   摘要预览输出「GitHub Stars ↑ 10个（1,610 → 1,620个）」；
   体检查出 4 条问题且每条带 fix_path。
+
+### 2026-12-19：P1-2 跨产品统一收件箱已落地
+
+- `GET /api/inbox/events` / `PUT /api/inbox/read-all`
+  （`screen_event_service.go` 的 `GetUnreadEventsForUser` / `MarkAllEventsReadForUser`）。
+- 归属过滤在 SQL 里完成：只查「用户是所有者或成员、且同租户」的产品；
+  「全部已读」也只影响自己的产品（`TestUnreadInboxIsScopedToOwnProducts` 直接验证
+  别人的事件保持未读）。
+- 前端新增 `/inbox` 页面与导航项：跨产品列出未读事件，每条显示命中提醒与
+  `trigger_detail` 判定位（fired / cooldown / not_matched），并提供
+  「打开大屏」「问 AI」两个直达动作。
+
+至此 PM 建议里的四项 P0/P1 全部落地：试响闭环、每日摘要、目标值与进度、
+配置体检、统一收件箱。剩余为 P2-1 导出与分享，以及原文档里的 30 天表之外的项。
