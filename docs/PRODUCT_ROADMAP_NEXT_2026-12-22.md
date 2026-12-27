@@ -377,3 +377,128 @@
 3. **检查表只覆盖「第一次响」**：响过之后没有「让提醒更聪明」的进阶清单
    （静默期、里程碑档位、目标值），长期价值靠这些。
 4. **分享页没有「和上周比」**：外人看不到「比上周好多少」，而这是最能证明价值的一句话。
+
+---
+
+## 七、2026-12-28 迭代：把「看数据」升级为「读结论」——动量、异常解释、每日建议
+
+上一轮末尾的三条「仍然缺的」都在问同一件事：数字有了，但**结论还没有**。
+用户看到「今天 3,100 单」仍然要自己判断「这算好还是坏」；看到提醒没响仍然不知道
+「这次是不是本来就异常」。这一轮把已有的结构化数据（周对比/战报/事件解释/体检/检查表）
+再往上推一层，让产品直接回答三个问题：
+
+**这算好还是坏（异常解释）→ 接下来会怎样（动量预测）→ 我今天最该做什么（每日建议），
+并且让 AI 助手与每日摘要读到同一份结论。**
+
+四项全部完成，仍遵守既有红线：只读派生视图、不落库、不新增外部依赖、后端只出
+`code + params`（AI 与摘要的中文句由服务层统一渲染，前端按机读码本地化）。
+
+### T1（已完成）：动量预测——每个指标是在加速还是失速、照这样多久到目标
+
+**问题**：战报回答「今天发生了什么」，周对比回答「比上周好还是差」，两者都是**回看**。
+真正的决策问题是「动能还在不在」「按这个速度离目标还有多久」。
+
+**做法**：
+- 新增 `MomentumService.BuildMomentum(productIDs, now)`，挂在 `/api/workbench/overview`
+  的 `momentum` 字段上；`GET /api/workbench/overview` 与首页动量卡同一份数据。
+- 只看**按天收盘值**（一天多次上报是同一件事的刷新，用条数当样本会虚高），
+  前后各 7 天比较**日均增量**；14 天窗口内至少 8 天有数据才给结论，否则 `no_data`。
+- 五态各自诚实：`accelerating` / `steady`（±20% 容忍带）/ `decelerating` / `flat`
+  （从来没在涨，不叫失速）/ `no_data`（样本不足，不编预测）。
+- 没有目标值不算 ETA；速度为 0/负不预测达成日期——编一个日期比不说更糟。
+- 首页动量卡 + 指标详情；无数据时整卡不渲染或给引导，不把首页拖进错误态。
+
+**验证证据**
+- 后端 6 类 service 用例（加速/平稳/失速/无数据/ETA/目标无进度）+ handler；
+- 前端 `Dashboard.momentum.test.tsx` + `tsc --noEmit`；
+- 真机：`/api/workbench/overview` 返回 `momentum has_data`，首页动量卡 8 个指标；
+  截图 `.demo/shots/19-momentum-card.png`、`19-momentum-page.png`。
+
+### T2（已完成）：异常放大解释——「跌了/没响」时偏离多少倍、通常意味着什么
+
+**问题**：提醒没响时用户第一反应是「坏了」。但大多数情况是**这次变化本来就小**，
+或**这次大到异常**。事件页只有「涨了 +3」和「没匹配」，读者要自己算「这算大还是小」。
+
+**做法**：
+- 新增 `AnomalyService.BuildAnomaly(event)`：取该指标**过去 30 天同向变化**作基线
+  （中位数 + MAD 稳健标准差），算 `ratio` 与 `zscore`。
+- 四种结论：`spike`（≥3 倍）、`lower_than_expected`（≤1/3）、`typical`、
+  `insufficient_history`（样本 < 8，明确说样本不够）。
+  基准为 0 时不给 ratio；`change <= 0` 返回 `not_applicable`。
+- 字段名用 `baseline`（不是 `typical`）：前端/文档/AI 必须叫同一个名字。
+- 措辞红线：不把「数据源异常」写成确定事实，前端一律「可能是」。
+- 收件箱、事件列表、事件详情三处展示；次级灰字，不抢事件本身的注意力。
+
+**验证证据**
+- 后端 8 例（含**基准为 0** 用例）；前端 `Inbox.test.tsx` + `EventList.test.tsx` 28 passed；
+- 真机：`GET /api/inbox/events` 返回
+  `{"code":"spike","change":1200,"baseline":9,"ratio":133.33}`、
+  `lower_than_expected`、`insufficient_history` 三种；
+  页面文本「平时一次大约 +9，这次 +1,200（约 133.3 倍），比平常异常得多」；
+  截图 `.demo/shots/20-anomaly-inbox.png`、`20-anomaly-events.png`，`ERRORS: []`。
+
+**踩过的坑**：`MetricReport.Change` 的列名在演示库（MySQL）叫 `change`，是关键字。
+把 `change > 0` 直接写进 `Where` 字符串，SQLite 能过、MySQL 报 1064。
+改用 `clause.Gt{Column: clause.Column{Name: "change"}}`。
+
+### T3（已完成）：每日可执行建议——把体检/检查表/动量合成一张待办
+
+**问题**：三份结论各自正确，但用户打开首页面对三张卡、十几条信息，真正的问题是
+「我今天该做什么」。
+
+**做法**：
+- 新增 `AdviceService.BuildToday(userID, now)` → `GET /api/advice/today` +
+  `/api/workbench/overview` 的 `advice_today` 字段。
+- 每条建议必须**可追溯**（体检 issue / 检查表未完成步骤 / 动量结论），追溯不到就丢弃。
+  体检来源**直接复用体检机读码**（`broken_channel` 等），不自造别名。
+- 优先级：能让提醒永远不响/收不到的最前（渠道 1）→ 上手步骤 2 → 动量 3 → 里程碑/目标 4。
+- 空态是**正面结论** `all_clear`（「今天该配的都配好了」），不是空数组。
+- 最多 5 条 + `more` 计数；每条都有 `path`，没有入口的建议不给。
+- 首页建议卡：可点行直达修复页；同渠道类建议带产品名区分。
+
+**验证证据**
+- 后端 7 例（渠道故障/未完成检查表/失速/临近里程碑/全绿/零产品/超限）；
+  前端 `Dashboard.advice.test.tsx` 5 例；
+- 真机：`/api/advice/today` → `has_advice total=2`，两条 `priority=1 broken_channel`；
+  Playwright 卡片渲染 2 行、点第一条跳到 `/products/36/notifications`；
+  截图 `.demo/shots/21-advice-card.png`、`21-advice-page.png`、`21-advice-jump.png`。
+
+### T4（已完成）：AI 与日报读同一份结论——三处说同一句话
+
+**问题**：动量与建议如果只在首页有，AI 助手和每日摘要仍然各算各的（或根本不提），
+用户会发现「首页说失速，日报说平稳」。
+
+**做法**：
+- AI 工具表新增两条**只读**工具：`momentum_status`、`advice_today`（不进
+  `WritableTools()`，写进 actions 被 `precheckAction` 拒绝）。
+- `aiGateway.getWorkbenchOverview` 补解析 `momentum` / `advice_today`，
+  老后端缺字段时**不回填 nil**（避免误说「今天没有动量」）。
+- 上下文 `todayStatusLines` 追加「动量预测」「今日建议」两段，翻成人话。
+- 服务层新增 `MomentumSentence` / `AdviceSentence`（中文句），**AI 上下文与日报共用**；
+  前端仍按 `title_code` 本地化。
+  `onboardingStepCN` 与前端 `dashboard.adviceStep*` 文案逐字对齐。
+- `DigestService` 复用 `NewMomentumService()` / `NewAdviceService()`（**同源**），
+  摘要追加「动量：…」「今天建议：…」两段；建议按 `product_id` 过滤，用户级建议
+  （上手检查表）不往每个产品日报里各塞一遍。
+
+**验证证据**
+- 新增 7 例：工具登记、只读剔除、上下文含动量/建议（并断言机读码不进上下文）、
+  摘要与首页**逐字同源**、样本不足写「样本不够」、网关 httptest 解析两例；
+- 全量回归 `go test ./internal/services/ ./internal/handlers/ -count=1`
+  → `ok 20.038s` / `ok 181.256s`；前端 `tsc --noEmit` 0 错误，相邻页面用例 10 passed；
+- 真机：`/api/products/36/digest/preview` 输出
+  「动量：「开放平台」的「今日调用量」最近没有增长（日增 0次/天）。」
+  「今天建议：「开放平台」的通知渠道最近发送失败，提醒等于没接——先去修渠道。」
+  与 `/api/workbench/overview` 的 `advice_today` 一致。
+- AI 侧：演示环境未配模型（`POST /api/ai/plan` 返回 `AI 助手未启用`），端到端对话无法
+  真机跑；改用 services 层桩 + `httptest` 真实网关解码路径覆盖，「上下文含动量/建议」
+  「网关不丢字段」「老后端不回填 nil」均有独立用例。
+  截图 `.demo/shots/22-t4-home-full.png`（首页动量卡 + 建议卡同屏渲染，`ERRORS: []`）。
+
+### 本轮之后仍然缺的（按价值排序）
+
+1. **动量只看 14 天窗口**：没有「月度趋势」和「季度对比」，长周期失速会被短期波动掩盖。
+2. **建议只覆盖「配置类 + 动量类」**：还没有「内容/运营建议」（比如「今天适合发一条
+   战绩推文」），那需要 AI 写文案能力，与只读事实分离。
+3. **AI 上下文里的动量只取前 5 条**：产品多时后面的指标不进上下文，AI 可能漏看。
+4. **日报建议段只取前 3 条**：超出的建议用户仍要回首页看。
