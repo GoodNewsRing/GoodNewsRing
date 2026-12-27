@@ -502,3 +502,161 @@
    战绩推文」），那需要 AI 写文案能力，与只读事实分离。
 3. **AI 上下文里的动量只取前 5 条**：产品多时后面的指标不进上下文，AI 可能漏看。
 4. **日报建议段只取前 3 条**：超出的建议用户仍要回首页看。
+
+## 八、2026-12-28 迭代（第二轮）：把「有用」变成「每天都会用」——日报默认开、分享有参照、月度有结论、提醒变聪明
+
+上一轮（第七节）解决了「读结论」，但结论还得靠用户自己去翻：日报要手动配、分享页只有绝对值看不出好坏、
+月尺度没有结论、提醒响过之后也不会变聪明。这一轮四件事都指向同一个判断标准——**用户不做任何配置动作，
+价值也会自己找上门**。四项全部完成，仍只读派生视图、不落库、不新增外部依赖。
+
+### T1（已完成）：日报成为默认体验——建议卡上一个按钮，首页能先看一眼
+
+**问题**：每日摘要是留存锚点，但要用户自己去通知渠道里一个个勾 `digest_enabled`，
+等于没接。用户看不到摘要长什么样，也不会主动去开。
+
+**做法**：
+- `AdviceService` 新增结论码 `digest_off`（`advice_service.go:57`）：产品**有启用渠道**
+  但没有任何渠道开摘要时出这条建议，带 `path=/products/:id/notifications` 与
+  `params.channels`（渠道数）。
+- 一次性动作 `AdviceActionEnableDigest`（`advice_service.go:69`）→ 新接口
+  `POST /api/products/:id/digest/enable`（`digest_handler.go:32`）：给该产品**所有启用渠道**
+  打开 `digest_enabled` 并统一默认 `09:00`，返回 `enabled/already_on/digest_time`，
+  第二次调用不再重复改（幂等）。
+- 首页建议卡：点该行就地开启并刷新为「每天 09:00 发给 N 个渠道」；另给
+  「看看昨天的摘要长什么样」入口，先看 `GET /api/products/:id/digest/preview` 的真实摘要，
+  不落库、不发送。
+
+**验证证据**（真机，游客 JWT，`127.0.0.1:58306`）
+- 先把产品 38 的 `product_notifications.digest_enabled` 置 0：
+  `GET /api/advice/today` → `total 2 codes ['digest_off','zero_cooldown']`，
+  digest 行 `path=/products/38/notifications params.channels=2`；
+- `POST /api/products/38/digest/enable` → `{"digest":{"product_id":38,"enabled":2,"already_on":0,"digest_time":"09:00"}}`；
+  再调一次 → `enabled:0, already_on:2`（幂等）；
+- 再查 `GET /api/advice/today` → `total 1 codes ['zero_cooldown']`（digest_off 消失）。
+- 前端 `Dashboard.advice.test.tsx` 覆盖点击开启、刷新文案、预览入口；
+  Playwright 首页 `ERRORS: []`。
+- 截图（元素级，避免整页长图）：
+
+[![首页建议卡：digest_off 行 + 昨日摘要预览入口](assets/roadmap-2026-12-28/t1-home-advice.png)](assets/roadmap-2026-12-28/t1-home-advice.png)
+
+### T2（已完成）：分享页加「和上周比」——外人一眼看到在变好
+
+**问题**：分享页给外人看，但只有「今天 3,100 单」这种绝对值。外人不了解业务量级，
+看不出这是好还是坏；而内部用户知道「上周同日是 2,800」，差别就在这一句。
+
+**做法**：
+- `ShareCard` 新增 `week_compare`（`share_service.go:81`），四字段
+  `{has_baseline, last_week, current, percent}`；**无基准时 `has_baseline=false` 且
+  `percent=null`，绝不写 0%**（0% 会被读成「没变化」，那是错结论）。
+- 上周同日为 0 的情况单独处理：有基准但无法算百分比时只显示数值。
+- 整页顶部一句产品级结论（`summary.code`：`better` / `worse` / `flat` / `no_baseline`），
+  卡片级补充「比上周同日 +X% / -X% / 上周同日还没有数据」。
+
+**验证证据**
+- 后端 `share_service_test.go` 覆盖有基准/无基准/上周同日为 0 三态；
+- 真机 `GET /api/products/38/share` → `summary={'code':'no_baseline'}`，
+  4 个指标均 `{'has_baseline': False, 'last_week': 0, 'percent': None}`；
+- Playwright `/share/38`：页面文本含「上周同日」、`出现 0%: false`、`ERRORS: []`。
+
+[![分享页：上周同日对比 + 整页结论](assets/roadmap-2026-12-28/t2-share-week-compare.png)](assets/roadmap-2026-12-28/t2-share-week-compare.png)
+
+### T3（已完成）：月度趋势——这个月比上个月怎么样
+
+**问题**：战报看日、周对比看周，没有月尺度结论。运营复盘、对外汇报问的都是
+「这个月比上个月强吗」，而日尺度噪声大、周尺度太短。
+
+**做法**：
+- 新增 `MonthTrendService.BuildMonthTrend(productIDs, now)`（`month_trend_service.go`），
+  挂在 `GET /api/workbench/overview` 的 `month_trend` 字段（`workbench_handler.go:255`）。
+- 按自然月取「本月至今」与「上月同期」（同上一天数），每个指标给
+  `{metric_name, current, last_month, change, percent, direction}`；
+  上月同期无数据 → 该行 `direction=no_baseline`，不给百分比。
+- 结论码 `has_data` / `no_data`；全无基准时前端整卡不渲染，不把首页拖进空态。
+- 一句话结论按 up/down 计数分档（全部更高 / 有升有降 / 基本持平 / 全无基准）。
+
+**验证证据**
+- 后端 `month_trend_service_test.go` 覆盖有基准/无基准/下降/持平四类；
+- 真机 `GET /api/workbench/overview` → `overview.month_trend.code='has_data'`、
+  `compared_count=6`，首条 `{'metric_name':'今日调用量','current':18533,'last_month':13203.56,'percent':40.36,'direction':'up'}`；
+- 前端 `Dashboard.month.test.tsx`（含全无基准不渲染）；Playwright 首页
+  「本月 vs 上月」「上月同期」均在页面文本中，`ERRORS: []`。
+
+[![首页月趋势卡：6 个指标全部比上月同期更高](assets/roadmap-2026-12-28/t3-month-trend.png)](assets/roadmap-2026-12-28/t3-month-trend.png)
+
+### T4（已完成）：提醒进阶清单——响过之后让提醒更聪明
+
+**问题**：上手检查表只覆盖「第一次响」。响过之后，四条能显著改善体验的进阶项
+（静默期、里程碑档位、目标值、多指标对比卡）没有任何地方提示。
+更糟的是体检**已经算出了 `zero_cooldown`**（提醒没有静默期），但建议层把它**静默丢弃**——
+因为当时「进阶」还没进建议体系。
+
+**做法**：
+- 新增 `AdvanceChecklistService.BuildWithReport(userID, now, healthReport)`（
+  `advance_checklist_service.go`），四步固定顺序 `quiet_period → milestone_tier →
+  target_value → compare_widget`，每步给 `done / path / params`；一次只催**当前那一件**
+  （`next_step` 单一），全做完给 `all_configured` 正面结论。
+- **静默期这一步的事实来源就是体检的 `zero_cooldown`**，不在进阶服务里另写一套判定
+  （避免同一件事两处口径）；为此 `HealthIssue` 补了 `AlertID` / `AlertName`（
+  `health_check_service.go`），让建议能直达**那一条**提醒的编辑页
+  （`/products/:pid/metrics/:mid/alerts/:aid/edit`）。
+- 建议层：`AdviceZeroCooldown = HealthZeroCooldown`（复用机器码）、优先级
+  `advicePriorityAdvanced=4`（`advice_service.go:66`、`:88`）；`all_configured`
+  只在**完全没有建议**时作为结论行（`out.Code` 仍是 `all_clear`，保持既有契约）。
+- 新接口 `GET /api/onboarding/advanced`（`advance_checklist_handler.go`）给
+  检查表页/AI 用；建议层只把「非静默期的那一步」转成建议，静默期由体检建议覆盖，不重复催。
+- **补上前端落点**：进阶清单第一步把人送到提醒编辑页，但这一页此前**只读不写**
+  `cooldown_minutes`（后端 `MetricAlert` 早有该列、`UpdateAlert` 也在写，
+  前端表单里根本没有这个字段）。这一步「直达」会落到一个没有静默期输入框的页面，
+  等于没说。现在新建/编辑两处都加了「静默期（分钟）」输入（0 = 不静默，
+  上限 10080 分钟=7 天），新建提醒默认 30 分钟——高频同步下「任何增长」型提醒
+  不至于每 5 分钟响一次。
+
+**验证证据**
+- 后端 7 例：`advance_checklist_service_test.go`（零静默期排第一且路径带 alertID、
+  下一步是里程碑、全部配好、无产品）+ `advance_checklist_handler_test.go`
+  （需 JWT/零静默期/all_configured）+ `advice_service_test.go`
+  （`TestAdviceAdvancedCooldown`、`TestAdviceAllConfigured`，`TestAdviceAllClear`
+  改为进阶四项全做完后断言 `all_configured`）；
+- 前端 `Dashboard.advice.test.tsx` 11 passed（零静默期可点直达、其余三步都可点、
+  `all_configured` 正面结论）；`AlertEdit.handlers.test.tsx` 新增 2 例
+  （回填 `cooldown_minutes=30` 并 PUT 回去、清空后提交 `0` 而不是 `undefined`）；
+  `AlertCreate.handlers.test.tsx` 断言新建默认带 `cooldown_minutes: 30`（34 passed）；
+- 真机：
+  - `GET /api/advice/today` → `zero_cooldown`，`params={alert_name:'每涨就响', metric_name:'演示仓库 Stars'}`，
+    `path=/products/38/metrics/99/alerts/282/edit`；
+  - `GET /api/onboarding/advanced` → `next_step=quiet_period 1/4`；把该提醒静默期
+    设成 30 后再查 → `next_step=milestone_tier 2/4`（进阶清单确实在往前走）；
+  - Playwright 点建议行 → 真实跳到 `/products/38/metrics/99/alerts/282/edit`，
+    页面 `label=静默期（分钟）`、`value=0`、提示文案 =
+    「两次提醒的最小间隔，避免高频同步下反复响；0 表示不静默」；
+    填 30 → 点「更新提醒」→ `GET /api/alerts/282` 回读 `cooldown_minutes=30`；
+    再还原为 0 → 建议卡重现该条。
+
+[![提醒编辑页新增静默期字段（0 表示不静默）](assets/roadmap-2026-12-28/t4-cooldown-field.png)](assets/roadmap-2026-12-28/t4-cooldown-field.png)
+
+### T5（已完成）：真机验收、顺手修掉的真 bug、可点击的交付
+
+**做法**：三个页面真实跑一遍 Playwright（首页 / 提醒编辑 / 分享页），
+四个接口真实打一遍，把结论与证据落进本文档，再分仓推送。
+
+**顺手修掉的真实 bug**：`AlertEdit.tsx` 里语音列表请求写成了
+`await fetch('${API_URL}/voice-types')`——单引号让模板不生效，请求打到前端静态站点
+拿回一页 HTML，再由 `response.json()` 抛 `Unexpected token '<'`。这就是上面 T4 截图里
+语音下拉为空、控制台报错的来源。改为反引号后加了一条回归用例
+（断言请求含 `/api/voice-types`、不含字面量 `${API_URL}`，并验证把该行改坏会让 3 例变红）。
+
+**验证证据**
+- Playwright 三页：`[home] 建议卡标题 true / 月趋势 true / 日报预览入口 true / 静默期建议 true`、
+  `[alert-edit] 打开 true`、`[share] 上周同日行 true / 出现 0% false`、`ERRORS: []`；
+- 后端全量回归 `go test ./internal/services/ ./internal/handlers/ -count=1` 与
+  前端 `npx tsc --noEmit`、`npx vitest run` 相关页面用例全绿；
+- 上述截图来自演示环境（游客账号，产品 36/37/38），可在
+  `http://192.168.1.83:58307` 复现。
+
+### 本轮之后仍然缺的（按价值排序）
+
+1. **日报「发了没发」仍不可见**：开了摘要后，用户看不到昨晚那次发送成功没成功，
+   失败也不会回来找他（渠道健康只在通知页）。
+2. **月趋势只有「同比上月」，没有长期曲线**：三个月以上的趋势、季度复盘仍要自己算。
+3. **进阶清单只覆盖四条**：提醒的「分组/暂停/换渠道」这类更进一步的组织能力没有引导。
+4. **静默期只有全局单值**：没有「按小时段静默」（比如夜间不响）。
