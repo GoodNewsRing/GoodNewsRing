@@ -11,6 +11,7 @@
 
 ### plans（方案文档）
 
+- [2027-01-02 夜间勿扰与日报互相知道（T5/T2）](plans/2027-01-02-digest-quiet-hours-awareness.md) — `DigestQuietConflict` 与 `InQuietHours` 同一口径（含跨午夜）；日报撞窗口时不投递、落 `trigger=digest` 的 deferred 记录，窗口结束由既有 retry worker 补投（正文带推迟说明）；接口新增 `digest_quiet`（冲突渠道逐条 + 待补发条数），前端两条事实分开渲染；任务日志不再把「全被推迟」记成发送成功。
 - [2026-12-30 本地执行型渠道语义分层（T6）](plans/2026-12-30-local-exec-channel-semantics.md) — browser_push 不进服务端失败链路：中性终态 `local_exec`、告警入口拦截、体检/日报/可用性改口径；含真机验证与存量 8 条假告警的清理记录。
 - [2026-12-30 渠道失败告警说清影响面（T7）](plans/2026-12-30-channel-failure-impact-summary.md) — 失败告警正文补「丢了哪次增长、丢了几次、从何时开始」；记录列表/详情返回 `failure_summaries`/`failure_summary`；摘要全部从既有记录派生，不新增表。
 - [2026-12-30 日报失败也进站内信（T8）](plans/2026-12-30-digest-failure-alert.md) — 日报失败复用指标告警的同一入口与 6h 冷却窗口，文案按 `trigger` 分成「哪份日报没送到」；连号只数同类失败；`RecordDigestSend` 返回记录以取得告警所需的真实 ID。
