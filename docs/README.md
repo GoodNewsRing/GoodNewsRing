@@ -11,6 +11,7 @@
 
 ### plans（方案文档）
 
+- [2027-01-02 一条消息坏掉后别再静默（T7/T4）](plans/2027-01-02-deferred-failure-speaks-plainly.md) — 夜间推迟补发失败不再只报「渠道失败」：`FailureSummary` 带出折叠账（次数/合计变化/起始时刻）与推迟来源条数，正文说「昨夜共 N 次变化，合计 +X，今早补发也没送达」；连号扫描集合补上 `deferred`（失败项）与 `success`（断点），跨夜三连不再数成 1；日报口径单独成句；deferred 记录落库即写「推迟到 HH:MM 补发」，前端 failed 状态下仍展示该说明与折叠账。
 - [2027-01-02 浏览器推送渠道的日报要说真话（T6/T3）](plans/2027-01-02-digest-local-exec-honesty.md) — 日报对 `browser_push` 不再「先制造 BROWSER_PUSH_LOCAL 失败再洗成 local_exec」：直接落 `local_exec` + 日报专属说明，`SendNotification` 调用次数为 0；`DigestResult` 新增 `server_delivered`/`local_only`/`failed` 三分桶与 `local_channels`，正文补一句「浏览器本地送达」；任务日志改成「服务端送达 X / 本地执行 Y / 失败 Z」，不再用一个数字掩盖三种现实；前端记录详情展示说明文案。
 - [2027-01-02 夜间勿扰与日报互相知道（T5/T2）](plans/2027-01-02-digest-quiet-hours-awareness.md) — `DigestQuietConflict` 与 `InQuietHours` 同一口径（含跨午夜）；日报撞窗口时不投递、落 `trigger=digest` 的 deferred 记录，窗口结束由既有 retry worker 补投（正文带推迟说明）；接口新增 `digest_quiet`（冲突渠道逐条 + 待补发条数），前端两条事实分开渲染；任务日志不再把「全被推迟」记成发送成功。
 - [2026-12-30 本地执行型渠道语义分层（T6）](plans/2026-12-30-local-exec-channel-semantics.md) — browser_push 不进服务端失败链路：中性终态 `local_exec`、告警入口拦截、体检/日报/可用性改口径；含真机验证与存量 8 条假告警的清理记录。
