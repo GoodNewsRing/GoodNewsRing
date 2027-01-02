@@ -11,6 +11,7 @@
 
 ### plans（方案文档）
 
+- [2027-01-02 提醒兜底链：主力渠道坏了还有一条能送到（T3）](plans/2027-01-02-notification-fallback.md) — 主渠道 401/超时当天就彻底收不到提醒，而站内告警只能事后通知。`product_notifications` 新增 `fallback_notification_id`（本渠道的后备），只在可重试失败时沿链继续试（链长 5、防环、同产品已启用非本地型），不可重试错误不兜底；一次投递只落一条记录，用 `delivered_by_notification_id` + `fallback_attempts` 记下实际送达者与轨迹；被声明为后备的渠道在常规评估里不抢跑（修复「主备都发」的缺陷）；告警分两档（`channel_fallback_delivered` 说「消息没丢、不用补发」/ 全失败仍走 6h 冷却的 `channel_failure`）；前端列表标注主备关系、记录列表与详情分档渲染、表单可选后备并支持清空。
 - [2027-01-02 目标达成闭环：到了之后告诉我（T2）](plans/2027-01-02-target-achievement.md) — 提醒响过之后产品就失声，动量卡/建议层/战报继续报「还差 X」。新增 `TargetAchievementService`（唯一判定口径，派生自 `MetricReport`，不新增迁移）：最新值 ≥ 目标即达成，达成时刻取首条达标上报，重复上报不改它；动量卡输出 `target_reached`/`target_reached_at`/`target_reached_value` 并撤掉 remaining/ETA，建议层把 `target_near`/`target_off_track` 换成 `target_reached` 完成态，战报高光与日报动量句带达成日；前端三张卡按新字段渲染，达成后物理上显示不出「还差」。
 - [2027-01-02 历史数据导入：把已有曲线接进来（T1）](plans/2027-01-02-metric-history-import.md) — 迁徙用户的历史进不来，周对比/月趋势/动量/异常基线/日报全都没有基准。新增 `POST /api/metrics/:id/reports/import`：按 `reported_at` 升序落库并复用既有变化量算法，幂等跳过重复行，非法行逐行报原因不整单失败；导入的历史行**只落库不发分发**（不建 `screen_event`、不广播、不扇出通知），只有晚于库内最新值的那几条才走真实分发；错序补录会修正后方既有行的 change；前端指标页加「导入历史」弹窗，可粘贴导出 CSV 或表格内容并看 inserted/skipped/dispatched/invalid 分桶。
 - [2027-01-02 一条消息坏掉后别再静默（T7/T4）](plans/2027-01-02-deferred-failure-speaks-plainly.md) — 夜间推迟补发失败不再只报「渠道失败」：`FailureSummary` 带出折叠账（次数/合计变化/起始时刻）与推迟来源条数，正文说「昨夜共 N 次变化，合计 +X，今早补发也没送达」；连号扫描集合补上 `deferred`（失败项）与 `success`（断点），跨夜三连不再数成 1；日报口径单独成句；deferred 记录落库即写「推迟到 HH:MM 补发」，前端 failed 状态下仍展示该说明与折叠账。
