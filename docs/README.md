@@ -11,6 +11,7 @@
 
 ### plans（方案文档）
 
+- [2027-01-02 历史数据导入：把已有曲线接进来（T1）](plans/2027-01-02-metric-history-import.md) — 迁徙用户的历史进不来，周对比/月趋势/动量/异常基线/日报全都没有基准。新增 `POST /api/metrics/:id/reports/import`：按 `reported_at` 升序落库并复用既有变化量算法，幂等跳过重复行，非法行逐行报原因不整单失败；导入的历史行**只落库不发分发**（不建 `screen_event`、不广播、不扇出通知），只有晚于库内最新值的那几条才走真实分发；错序补录会修正后方既有行的 change；前端指标页加「导入历史」弹窗，可粘贴导出 CSV 或表格内容并看 inserted/skipped/dispatched/invalid 分桶。
 - [2027-01-02 一条消息坏掉后别再静默（T7/T4）](plans/2027-01-02-deferred-failure-speaks-plainly.md) — 夜间推迟补发失败不再只报「渠道失败」：`FailureSummary` 带出折叠账（次数/合计变化/起始时刻）与推迟来源条数，正文说「昨夜共 N 次变化，合计 +X，今早补发也没送达」；连号扫描集合补上 `deferred`（失败项）与 `success`（断点），跨夜三连不再数成 1；日报口径单独成句；deferred 记录落库即写「推迟到 HH:MM 补发」，前端 failed 状态下仍展示该说明与折叠账。
 - [2027-01-02 浏览器推送渠道的日报要说真话（T6/T3）](plans/2027-01-02-digest-local-exec-honesty.md) — 日报对 `browser_push` 不再「先制造 BROWSER_PUSH_LOCAL 失败再洗成 local_exec」：直接落 `local_exec` + 日报专属说明，`SendNotification` 调用次数为 0；`DigestResult` 新增 `server_delivered`/`local_only`/`failed` 三分桶与 `local_channels`，正文补一句「浏览器本地送达」；任务日志改成「服务端送达 X / 本地执行 Y / 失败 Z」，不再用一个数字掩盖三种现实；前端记录详情展示说明文案。
 - [2027-01-02 夜间勿扰与日报互相知道（T5/T2）](plans/2027-01-02-digest-quiet-hours-awareness.md) — `DigestQuietConflict` 与 `InQuietHours` 同一口径（含跨午夜）；日报撞窗口时不投递、落 `trigger=digest` 的 deferred 记录，窗口结束由既有 retry worker 补投（正文带推迟说明）；接口新增 `digest_quiet`（冲突渠道逐条 + 待补发条数），前端两条事实分开渲染；任务日志不再把「全被推迟」记成发送成功。
